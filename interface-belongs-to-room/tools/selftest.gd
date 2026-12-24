@@ -98,11 +98,21 @@ func _check_assets() -> void:
 	_add("tracks.count", tl.size(), ">0", tl.size() > 0, "", "SONGS")
 	var missing := []
 	for i in tl.size():
-		if not ResourceLoader.exists(tl.ogg_path(i)) or tl.room(i).env.is_empty():
+		if tl.room(i).env.is_empty():
 			missing.append(tl.slug(i))
 		elif absf(tl.duration(i) - tl.room(i).duration) > 0.1:
 			missing.append(tl.slug(i) + " (length)")
 	_add("tracks.baked", missing, [], missing.is_empty(), "", "")
+	var library = preload("res://scripts/mp3_library.gd").new()
+	library.scan(main.library.folder)
+	var unavailable := []
+	for i in tl.size():
+		if library.available:
+			if library.resolve(tl, i).is_empty():
+				unavailable.append(tl.slug(i))
+		elif not ResourceLoader.exists(tl.ogg_path(i)):
+			unavailable.append(tl.slug(i))
+	_add("tracks.audio", unavailable, [], unavailable.is_empty())
 	_add("palette.colors", main.palette.colors.size(), 16, main.palette.colors.size() == 16, "", "PALETTE")
 	_add("palette.placeholder", main.palette.placeholder, false, true, "", "")
 	_add("room.onsets", main.room.onset_time.size(), ">0", main.room.onset_time.size() > 0, "", "ONSETS")

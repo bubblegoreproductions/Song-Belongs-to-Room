@@ -152,6 +152,8 @@ func marquee_elapsed() -> float:
 
 ## The marquee line for the current song. Missing parts show as [FIELD?].
 func marquee_text() -> String:
+	if not main.library.status.is_empty():
+		return "%s  -  O FOR FOLDER  -  %s" % [main.library.status, main.current_field("title")]
 	var t = main.text
 	var title: String = main.current_field("title")
 	var writer: String = main.current_field("songwriter")

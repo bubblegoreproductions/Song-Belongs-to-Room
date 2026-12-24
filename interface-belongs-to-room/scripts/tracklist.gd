@@ -2,7 +2,7 @@ extends RefCounted
 ## The album: every song baked by analysis/bake_all.py, in the order of
 ## assets/text/tracks.txt.
 ##
-## Per song: assets/tracks/<slug>.tres (room data) and <slug>.ogg (audio).
+## Each <slug>.tres pairs with a local MP3 or legacy bundled <slug>.ogg.
 ## assets/tracks/baked.txt lists the songs that exist now; a section in
 ## tracks.txt without a baked song is skipped, and a baked song without a
 ## section still plays, titled by its file name.

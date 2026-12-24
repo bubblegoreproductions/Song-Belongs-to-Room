@@ -10,9 +10,8 @@ extends Node
 ## v visualizer mode, l drawer, 1/2/3 scale, n / b next / previous song.
 ##
 ## Songs: every song baked by analysis/bake_all.py, in the order of
-## assets/text/tracks.txt (see scripts/tracklist.gd). Natively they ship
-## inside the build; in the browser each song is fetched from tracks/ next
-## to index.html when it is first needed, so the page opens fast.
+## assets/text/tracks.txt. Desktop reads local MP3s (O to choose a folder).
+## The browser fetches each song from tracks/ beside index.html on demand.
 ##
 ## Command line: --screenshot FILE (or --shot=FILE) saves a screenshot and quits;
 ## --self-test FILE.json drives the player with scripted input and reports;
@@ -29,6 +28,7 @@ const TitleCard = preload("res://scripts/title_card.gd")
 const PlayTest = preload("res://scripts/play_test.gd")
 const Tracklist = preload("res://scripts/tracklist.gd")
 
+const Mp3Library = preload("res://scripts/mp3_library.gd")
 const SETTINGS_PATH := "user://settings.cfg"
 
 ## Set by tools/selftest.gd before the node enters the tree.
@@ -45,6 +45,8 @@ var font
 var text
 var tracks
 var current := 0
+var library := Mp3Library.new()
+var saved_folder := ""
 var room
 ## A song asked to play before its audio arrived (browser).
 var _pending_play := false
@@ -81,6 +83,14 @@ func _ready() -> void:
 	audio.track_finished.connect(_on_track_finished)
 
 	_load_settings()
+	if not OS.has_feature("web"):
+		var path := str(_args.get("library", saved_folder))
+		if path.is_empty() and OS.get_name() == "macOS":
+			# Finder displays POSIX colons as slashes. The picker handles other spellings.
+			path = "/Volumes/PHOTOX/::: BRICE FRILLICI ARTIST/COVER ALBUM/:::MP3S"
+		if not path.is_empty():
+			library.scan(path)
+		get_window().files_dropped.connect(_files_dropped)
 
 	container = SubViewportContainer.new()
 	container.name = "Screen"
@@ -156,7 +166,7 @@ func _parse_args() -> Dictionary:
 		var eq := s.find("=")
 		if eq >= 0:
 			d[s.substr(0, eq)] = s.substr(eq + 1)
-		elif s in ["screenshot", "shot", "self-test", "at", "mode", "page", "track"] and i < args.size() and not String(args[i]).begins_with("--"):
+		elif s in ["library", "screenshot", "self-test", "at", "mode", "page", "track"] and i < args.size() and not String(args[i]).begins_with("--"):
 			d[s] = args[i]
 			i += 1
 		else:
@@ -274,7 +284,12 @@ func select_track(i: int, autoplay: bool) -> void:
 			audio.set_stream(null, tracks.duration(current))
 			_fetch(current)
 	else:
-		audio.set_stream(load(tracks.ogg_path(current)))
+		var stream := library.stream_for(tracks, current)
+		# Preserve playback for older builds with bundled audio.
+		if not library.available and ResourceLoader.exists(tracks.ogg_path(current)):
+			stream = load(tracks.ogg_path(current))
+			library.status = ""
+		audio.set_stream(stream, tracks.duration(current))
 	deck.on_track_changed()
 	if autoplay:
 		_play_when_ready()
@@ -283,7 +298,7 @@ func select_track(i: int, autoplay: bool) -> void:
 func _play_when_ready() -> void:
 	if audio.has_stream():
 		audio.play()
-	else:
+	elif OS.has_feature("web"):
 		_pending_play = true
 
 
@@ -356,11 +371,42 @@ func _web_base() -> String:
 	return h.substr(0, h.rfind("/") + 1)
 
 
+func _files_dropped(paths: PackedStringArray) -> void:
+	if paths.size() == 1 and DirAccess.dir_exists_absolute(paths[0]):
+		_open_library(paths[0])
+
+
+func _choose_library() -> void:
+	if OS.has_feature("web") or DisplayServer.get_name() == "headless":
+		return
+	var picker := FileDialog.new()
+	picker.file_mode = FileDialog.FILE_MODE_OPEN_DIR
+	picker.access = FileDialog.ACCESS_FILESYSTEM
+	picker.use_native_dialog = true
+	picker.title = "Choose the PHOTOX MP3 folder"
+	add_child(picker)
+	picker.dir_selected.connect(_open_library)
+	picker.dir_selected.connect(func(_dir): picker.queue_free())
+	picker.canceled.connect(picker.queue_free)
+	picker.popup_centered_ratio()
+
+
+func _open_library(path: String) -> void:
+	library.scan(path)
+	saved_folder = path
+	save_settings()
+	select_track(current, not title_card)
+
+
 # ---------------------------------------------------------------- actions
 
 func activate(id: String) -> void:
 	match id:
-		"play": audio.toggle()
+		"play":
+			if not OS.has_feature("web") and not audio.has_stream():
+				_choose_library()
+			else:
+				audio.toggle()
 		"stop": audio.stop()
 		"prev": previous_track()
 		"next": next_track()
@@ -388,7 +434,10 @@ func _input(event: InputEvent) -> void:
 	match k.keycode:
 		KEY_SPACE:
 			if not k.echo:
-				audio.toggle()
+				activate("play")
+		KEY_O:
+			if not k.echo:
+				_choose_library()
 		KEY_LEFT:
 			audio.seek(audio.now() - Layout.SEEK_STEP_S)
 		KEY_RIGHT:
@@ -498,6 +547,7 @@ func _load_settings() -> void:
 	var cf := ConfigFile.new()
 	if cf.load(SETTINGS_PATH) != OK:
 		return
+	saved_folder = str(cf.get_value("audio", "folder", ""))
 	scale = clampi(int(cf.get_value("view", "scale", scale)), 1, 3)
 	audio.set_volume(float(cf.get_value("audio", "volume", audio.volume)))
 	call_deferred("_restore_view", cf)
@@ -517,4 +567,5 @@ func save_settings() -> void:
 	cf.set_value("view", "mode", vis.mode)
 	cf.set_value("view", "remaining", deck.time_remaining)
 	cf.set_value("audio", "volume", audio.volume)
+	cf.set_value("audio", "folder", saved_folder)
 	cf.save(SETTINGS_PATH)

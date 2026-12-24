@@ -1,5 +1,9 @@
 # Build note: Pinky (Interface Belongs to Room, Vol. 1)
 
+**Local MP3 playback on desktop.** Open `project.godot` and run with F5. Press **O** to select the MP3 folder on PHOTOX, or drag that folder onto the window. The folder is remembered on this computer. Press **L** for tracks. Use one file per song, named by track title or the slug from `assets/tracks/baked.txt`. No WAV masters or baking are needed. Keep the MP3s outside the project.
+
+The instructions below describe the original export workflow. Running the bake scripts can overwrite the preserved room data.
+
 **Engine:** Godot 4.4.1-stable (official), GDScript, Compatibility renderer.
 **Export templates:** 4.4.1.stable (`Godot_v4.4.1-stable_export_templates.tpz`,
 SHA-512 `8f461c7d…15e441`, checked against the published SHA512-SUMS.txt).
