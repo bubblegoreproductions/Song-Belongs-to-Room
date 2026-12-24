@@ -1,0 +1,276 @@
+; The track list. One section per song, in play order; move whole
+; sections to reorder. Each section belongs to the WAV named on its
+; "file =" line; the [name] in brackets is tidied by bake_all.py. Leave a
+; value empty and the player shows a magenta placeholder for it.
+;
+;   title       the song as it appears in the marquee and the track list
+;   songwriter  the original songwriter credit
+;   date        when it was recorded
+;   room        where it was recorded
+;   notes       one line of recording notes for the LINER page
+;
+; bake_all.py adds a section for each new WAV in master/.
+
+[master]
+file = master.wav
+title = Fade Into You
+songwriter = Mazzy Star
+date = April 2026
+room = 
+notes = 
+
+[air-that-i-breathe]
+file = Air that I breathe.wav
+title = The Air That I Breathe
+songwriter = Albert Hammond, Mike Hazlewood
+date = April 2026
+room = 
+notes = 
+
+[cajun-moon]
+file = Cajun Moon.wav
+title = Cajun Moon
+songwriter = J. J. Cale
+date = April 2026
+room = 
+notes = 
+
+[celophane]
+file = Celophane.wav
+title = Cellophane
+songwriter = Tahliah Barnett, Jeff Kleinman, Michael Uzowuru
+date = April 2026
+room = 
+notes = 
+
+[darling-nikki]
+file = Darling Nikki.wav
+title = Darling Nikki
+songwriter = Prince
+date = April 2026
+room = 
+notes = 
+
+[don-t-speak]
+file = Don't Speak.wav
+title = Don't Speak
+songwriter = Gwen Stefani, Eric Stefani
+date = April 2026
+room = 
+notes = 
+
+[everybody-hurts]
+file = Everybody Hurts.wav
+title = Everybody Hurts
+songwriter = Bill Berry, Peter Buck, Mike Mills, Michael Stipe
+date = April 2026
+room = 
+notes = 
+
+[everything-i-own]
+file = Everything I Own.wav
+title = Everything I Own
+songwriter = David Gates
+date = April 2026
+room = 
+notes = 
+
+[eyes-without-a-face-cajun]
+file = eyes without a face cajun.wav
+title = Eyes Without a Face
+songwriter = Billy Idol, Steve Stevens
+date = April 2026
+room = 
+notes = 
+
+[fade-into-you]
+file = Fade Into You.wav
+title = Fade Into You
+songwriter = Hope Sandoval, David Roback
+date = April 2026
+room = 
+notes = 
+
+[fast-train]
+file = Fast Train.wav
+title = Fast Train
+songwriter = 
+date = April 2026
+room = 
+notes = 
+
+[firestarter]
+file = firestarter.wav
+title = Firestarter
+songwriter = Liam Howlett, Keith Flint, Kim Deal, Anne Dudley, Trevor Horn, J. J. Jeczalik, Gary Langan, Paul Morley
+date = April 2026
+room = 
+notes = 
+
+[five-stop-mother-superior-rain]
+file = Five Stop Mother Superior Rain.wav
+title = Five Stop Mother Superior Rain
+songwriter = Wayne Coyne, Jonathan Donahue, Michael Ivins
+date = April 2026
+room = 
+notes = 
+
+[i-promise]
+file = I promise.wav
+title = I Promise
+songwriter = Thom Yorke, Jonny Greenwood, Colin Greenwood, Ed O'Brien, Philip Selway
+date = April 2026
+room = 
+notes = 
+
+[kind-of-carrot-flowers-pt-one]
+file = Kind of Carrot Flowers Pt. One.wav
+title = The King of Carrot Flowers Pt. One
+songwriter = Jeff Mangum
+date = April 2026
+room = 
+notes = 
+
+[mad-world]
+file = Mad World.wav
+title = Mad World
+songwriter = Roland Orzabal
+date = April 2026
+room = 
+notes = 
+
+[metronome]
+file = Metronome.wav
+title = Metronome
+songwriter = 
+date = April 2026
+room = 
+notes = 
+
+[range-life-redo]
+file = range life redo.wav
+title = Range Life
+songwriter = Stephen Malkmus
+date = April 2026
+room = 
+notes = 
+
+[range-life]
+file = Range Life.wav
+title = Range Life
+songwriter = Stephen Malkmus
+date = April 2026
+room = 
+notes = 
+
+[something-in-the-way]
+file = Something In The Way.wav
+title = Something in the Way
+songwriter = Kurt Cobain
+date = April 2026
+room = 
+notes = 
+
+[summer-in-siam]
+file = Summer In Siam.wav
+title = Summer in Siam
+songwriter = Shane MacGowan
+date = April 2026
+room = 
+notes = 
+
+[swinging-party]
+file = Swinging Party.wav
+title = Swingin Party
+songwriter = Paul Westerberg
+date = April 2026
+room = 
+notes = 
+
+[sycamore-trees]
+file = Sycamore Trees.wav
+title = Sycamore Trees
+songwriter = Angelo Badalamenti, David Lynch
+date = April 2026
+room = 
+notes = 
+
+[the-mollusk]
+file = The Mollusk.wav
+title = The Mollusk
+songwriter = Gene Ween, Dean Ween
+date = April 2026
+room = 
+notes = 
+
+[time-in-a-bottle]
+file = Time In a Bottle.wav
+title = Time in a Bottle
+songwriter = Jim Croce
+date = April 2026
+room = 
+notes = 
+
+[trust-in-me]
+file = Trust in Me.wav
+title = Trust in Me
+songwriter = Richard M. Sherman, Robert B. Sherman
+date = April 2026
+room = 
+notes = 
+
+[unstoppable]
+file = Unstoppable.wav
+title = Unstoppable
+songwriter = Sia Furler, Chris Braide
+date = April 2026
+room = 
+notes = 
+
+[whats-up]
+file = Whats Up.wav
+title = What's Up?
+songwriter = Linda Perry
+date = April 2026
+room = 
+notes = 
+
+[wicked-game]
+file = wicked game.wav
+title = Wicked Game
+songwriter = Chris Isaak
+date = April 2026
+room = 
+notes = 
+
+[wild-horses]
+file = Wild Horses.wav
+title = Wild Horses
+songwriter = Mick Jagger, Keith Richards
+date = April 2026
+room = 
+notes = 
+
+[wild-world]
+file = Wild World.wav
+title = Wild World
+songwriter = Cat Stevens
+date = April 2026
+room = 
+notes = 
+
+[witchy-woman]
+file = Witchy Woman.wav
+title = Witchy Woman
+songwriter = Don Henley, Bernie Leadon
+date = April 2026
+room = 
+notes = 
+
+[without-you]
+file = Without You.wav
+title = Without You
+songwriter = Pete Ham, Tom Evans
+date = April 2026
+room = 
+notes = 

@@ -1,0 +1,3 @@
+#!/bin/sh
+# THE ROOM REMEMBERS — `./run serve`, `./run --screenshot shot.png`, `./run --self-test result.json`
+exec python3 "$(dirname "$0")/tools/rr.py" "$@"

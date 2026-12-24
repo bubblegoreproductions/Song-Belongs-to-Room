@@ -1,0 +1,7 @@
+[package]
+name = "ibr-core"
+version = "0.1.0"
+edition = "2021"
+description = "Shared core: sidecar format, palette, bitmap font, raster and the decay visualizer."
+
+[dependencies]

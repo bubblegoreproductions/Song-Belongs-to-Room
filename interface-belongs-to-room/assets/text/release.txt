@@ -1,0 +1,27 @@
+; Release fields. Leave a value empty and the player shows a magenta
+; placeholder for it. Lines starting with ';' are comments.
+; Longer texts live beside this file: credits.txt, liner.txt (recording
+; notes), statement.txt (project statement) and license.txt.
+; Each song's title, songwriter, date, room and notes are in tracks.txt.
+app_name = Pinky
+artist = Brice Frillici
+url = www.sekdek.com
+series = VOL. 1 / SINGLE 01
+
+; Words on the controls. Change any of them freely.
+label_volume = VOL
+label_mute = MUTE
+label_tail = TAIL
+label_performed = PERFORMED BY
+label_written = WRITTEN BY
+label_room = RECORDED IN
+label_date = DATE
+label_begin = CLICK TO BEGIN
+label_loading = LOADING
+mode_names = RINGS, STRINGS, DRIFT
+tab_names = TRACKS, LINER, FIDELITY, ABOUT
+
+; Set to "no" once the person's artwork is in assets/art.png.
+placeholder_artwork = yes
+; Set to "no" once the person's icon set is drawn into the controls.
+placeholder_icons = yes

@@ -1,0 +1,32 @@
+[package]
+name = "ibr-player"
+version = "0.1.0"
+edition = "2021"
+description = "Single-recording release player: one window, one song, the room rendered from its decay."
+
+[[bin]]
+name = "ibr-player"
+path = "src/main.rs"
+
+[dependencies]
+ibr-core = { path = "../ibr-core" }
+# No bundled fonts: every glyph on screen comes from assets/font.txt.
+eframe = { version = "0.31", default-features = false, features = ["glow", "persistence", "wayland", "x11"] }
+hound = "3.5"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+web-time = "1"
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+cpal = "0.15"
+png = "0.17"
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+web-sys = { version = "0.3", features = [
+    "Window", "Document", "Element", "HtmlElement", "HtmlCanvasElement", "CssStyleDeclaration",
+    "AudioContext", "BaseAudioContext", "AudioContextState", "AudioBuffer", "AudioBufferSourceNode",
+    "AudioScheduledSourceNode", "AudioNode", "AudioParam", "GainNode", "AudioDestinationNode",
+    "Performance",
+] }

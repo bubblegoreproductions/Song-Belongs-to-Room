@@ -1,0 +1,33 @@
+; Written by analysis/bake_all.py: the songs that exist right now
+; and their lengths in seconds. Don't edit.
+air-that-i-breathe = 497.00
+cajun-moon = 281.37
+celophane = 472.00
+darling-nikki = 257.50
+don-t-speak = 329.41
+everybody-hurts = 311.00
+everything-i-own = 247.50
+eyes-without-a-face-cajun = 393.29
+fade-into-you = 312.00
+fast-train = 342.27
+firestarter = 424.00
+five-stop-mother-superior-rain = 386.00
+i-promise = 307.89
+kind-of-carrot-flowers-pt-one = 184.27
+mad-world = 470.47
+metronome = 286.72
+range-life = 364.91
+something-in-the-way = 309.32
+summer-in-siam = 162.63
+swinging-party = 337.50
+sycamore-trees = 227.37
+the-mollusk = 284.62
+time-in-a-bottle = 304.62
+trust-in-me = 278.00
+unstoppable = 253.97
+whats-up = 290.37
+wicked-game = 350.59
+wild-horses = 354.00
+wild-world = 225.88
+witchy-woman = 336.00
+without-you = 224.00

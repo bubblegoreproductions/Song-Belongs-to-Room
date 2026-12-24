@@ -1,0 +1,23 @@
+; THE ROOM REMEMBERS — desktop launcher.
+; The work itself is a browser app (index.html, studio.html, js/). This small Godot project only
+; opens it on this Mac and forwards --screenshot / --self-test to tools/rr.py, which drives the
+; real room in headless Chrome.
+
+config_version=5
+
+[application]
+
+config/name="The Room Remembers"
+config/description="Launcher for the browser work THE ROOM REMEMBERS"
+run/main_scene="res://launcher/main.tscn"
+config/features=PackedStringArray("4.4", "GL Compatibility")
+
+[display]
+
+window/size/viewport_width=760
+window/size/viewport_height=460
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"

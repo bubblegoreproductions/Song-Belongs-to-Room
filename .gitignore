@@ -1,0 +1,26 @@
+# Local tools and generated output
+.DS_Store
+.godot/
+target/
+builds/
+.venv/
+__pycache__/
+node_modules/
+.env
+.env.*
+.godot-editor/
+export_credentials.cfg
+
+# Keep recordings and packaged rooms outside Git
+*.[mM][pP]3
+*.[wW][aA][vV]
+*.[oO][gG][gG]
+*.flac
+*.aif
+*.aiff
+*.m4a
+*.aac
+*.opus
+*.[zZ][iI][pP]
+*.pck
+interface-belongs-to-room/master/

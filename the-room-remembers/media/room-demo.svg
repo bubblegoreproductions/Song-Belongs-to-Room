@@ -1,0 +1,256 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000">
+  <!-- THE ROOM REMEMBERS — original demo illustration. Replace it from the Studio with your own photograph or artwork. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c9d3d6"/>
+      <stop offset="0.55" stop-color="#f1d3a2"/>
+      <stop offset="1" stop-color="#f0b979"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.7" cy="0.78" r="0.6">
+      <stop offset="0" stop-color="#fff2cf" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#fff2cf" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="backwall" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ad9880"/>
+      <stop offset="0.6" stop-color="#b8a389"/>
+      <stop offset="1" stop-color="#a28d75"/>
+    </linearGradient>
+    <linearGradient id="leftwall" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7d6a57"/>
+      <stop offset="1" stop-color="#a08a72"/>
+    </linearGradient>
+    <linearGradient id="rightwall" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0" stop-color="#6d5c4b"/>
+      <stop offset="1" stop-color="#8f7b66"/>
+    </linearGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6e4f36"/>
+      <stop offset="1" stop-color="#4a3424"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="0.8" y1="0" x2="0.3" y2="1">
+      <stop offset="0" stop-color="#ffe2ad" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#ffe2ad" stop-opacity="0.03"/>
+    </linearGradient>
+    <radialGradient id="patch" cx="0.5" cy="0.5" r="0.6">
+      <stop offset="0" stop-color="#ffd59a" stop-opacity="0.62"/>
+      <stop offset="0.7" stop-color="#f7c27f" stop-opacity="0.38"/>
+      <stop offset="1" stop-color="#f7c27f" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="tabletop" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9a7653"/>
+      <stop offset="1" stop-color="#7f5d40"/>
+    </linearGradient>
+    <linearGradient id="tin" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#6f7f7c"/>
+      <stop offset="0.45" stop-color="#b9c6c1"/>
+      <stop offset="1" stop-color="#5e6c69"/>
+    </linearGradient>
+    <linearGradient id="tolex" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#36312b"/>
+      <stop offset="1" stop-color="#25211d"/>
+    </linearGradient>
+    <pattern id="grille" width="6" height="6" patternUnits="userSpaceOnUse">
+      <rect width="6" height="6" fill="#4b443b"/>
+      <path d="M0 6 L6 0" stroke="#5c5448" stroke-width="1.2"/>
+      <path d="M0 0 L6 6" stroke="#3d372f" stroke-width="0.8"/>
+    </pattern>
+    <radialGradient id="wear" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#7a6650" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#7a6650" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vignette" cx="0.55" cy="0.5" r="0.75">
+      <stop offset="0.55" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#1a0f08" stop-opacity="0.55"/>
+    </radialGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9"/></filter>
+    <filter id="softer" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="18"/></filter>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7"/>
+      <feColorMatrix values="0 0 0 0 0.3  0 0 0 0 0.22  0 0 0 0 0.15  0 0 0 0.07 0"/>
+    </filter>
+    <clipPath id="floorclip"><path d="M320 460 L1280 460 L1600 860 L1600 1000 L0 1000 L0 860 Z"/></clipPath>
+    <clipPath id="windowclip"><rect x="952" y="132" width="216" height="246"/></clipPath>
+  </defs>
+
+  <!-- ceiling -->
+  <path d="M0 0 L1600 0 L1280 40 L320 40 Z" fill="#8c7b69"/>
+  <!-- walls -->
+  <rect x="320" y="40" width="960" height="420" fill="url(#backwall)"/>
+  <path d="M0 0 L320 40 L320 460 L0 860 Z" fill="url(#leftwall)"/>
+  <path d="M1600 0 L1280 40 L1280 460 L1600 860 Z" fill="url(#rightwall)"/>
+  <!-- warm light thrown onto the left wall -->
+  <path d="M120 300 L250 280 L250 470 L120 560 Z" fill="#f2c88f" opacity="0.28" filter="url(#soft)"/>
+  <!-- old picture-hook marks and a pale rectangle where a frame used to hang -->
+  <rect x="520" y="150" width="150" height="110" fill="#c2ae95" opacity="0.35"/>
+  <circle cx="595" cy="143" r="2.5" fill="#5a4a3a"/>
+  <!-- corners -->
+  <path d="M320 40 L320 460" stroke="#6e5c4a" stroke-width="2" opacity="0.6"/>
+  <path d="M1280 40 L1280 460" stroke="#5c4c3d" stroke-width="2" opacity="0.6"/>
+
+  <!-- floor and boards -->
+  <path d="M320 460 L1280 460 L1600 860 L1600 1000 L0 1000 L0 860 Z" fill="url(#floor)"/>
+  <g clip-path="url(#floorclip)" stroke="#3b2819" stroke-width="2" opacity="0.45">
+    <path d="M380 460 L-262 1000"/><path d="M440 460 L-77 1000"/><path d="M500 460 L108 1000"/>
+    <path d="M560 460 L292 1000"/><path d="M620 460 L477 1000"/><path d="M680 460 L662 1000"/>
+    <path d="M740 460 L846 1000"/><path d="M800 460 L1031 1000"/><path d="M860 460 L1215 1000"/>
+    <path d="M920 460 L1400 1000"/><path d="M980 460 L1585 1000"/><path d="M1040 460 L1769 1000"/>
+    <path d="M1100 460 L1954 1000"/><path d="M1160 460 L2138 1000"/><path d="M1220 460 L2323 1000"/>
+    <path d="M320 460 L-446 1000"/>
+  </g>
+  <g clip-path="url(#floorclip)" stroke="#2f2014" stroke-width="1.5" opacity="0.35">
+    <path d="M420 520 L470 520"/><path d="M640 600 L700 600"/><path d="M300 700 L380 700"/>
+    <path d="M900 560 L960 560"/><path d="M1130 640 L1200 640"/><path d="M760 840 L860 840"/>
+    <path d="M150 900 L260 900"/><path d="M1300 900 L1420 900"/><path d="M1000 760 L1080 760"/>
+  </g>
+  <!-- baseboards -->
+  <rect x="320" y="446" width="960" height="14" fill="#5f4d3c"/>
+  <path d="M320 446 L320 460 L0 860 L0 842 Z" fill="#54443a"/>
+  <path d="M1280 446 L1280 460 L1600 860 L1600 842 Z" fill="#4c3d31"/>
+
+  <!-- window: sky, rooftops, frame -->
+  <rect x="930" y="110" width="260" height="290" fill="#7c6753"/>
+  <g clip-path="url(#windowclip)">
+    <rect x="952" y="132" width="216" height="246" fill="url(#sky)"/>
+    <rect x="952" y="132" width="216" height="246" fill="url(#sun)"/>
+    <path d="M952 330 L990 318 L1010 326 L1040 300 L1075 312 L1095 296 L1130 318 L1168 306 L1168 378 L952 378 Z" fill="#8d6f5f" opacity="0.8"/>
+    <path d="M952 350 L975 340 L975 318 L1000 318 L1000 344 L1060 344 L1060 328 L1110 328 L1110 350 L1168 340 L1168 378 L952 378 Z" fill="#6c5146"/>
+    <circle cx="1140" cy="290" r="26" fill="#57503f" opacity="0.75"/>
+    <circle cx="1120" cy="300" r="20" fill="#5f5844" opacity="0.75"/>
+    <rect x="1131" y="300" width="4" height="40" fill="#4a3d31"/>
+  </g>
+  <rect x="952" y="132" width="216" height="246" fill="none" stroke="#efe6d6" stroke-width="10"/>
+  <path d="M1060 132 L1060 378" stroke="#efe6d6" stroke-width="7"/>
+  <path d="M952 255 L1060 255" stroke="#efe6d6" stroke-width="6"/>
+  <!-- the open casement, swung into the room -->
+  <path d="M1168 132 L1238 104 L1238 414 L1168 378 Z" fill="#e7dccb"/>
+  <path d="M1176 144 L1230 122 L1230 400 L1176 370 Z" fill="#c9d5d4" opacity="0.65"/>
+  <path d="M1182 160 L1222 140 L1222 230 L1182 246 Z" fill="#fff6e4" opacity="0.45"/>
+  <path d="M1176 260 L1230 248" stroke="#e7dccb" stroke-width="5"/>
+  <!-- sill -->
+  <path d="M918 378 L1202 378 L1212 394 L908 394 Z" fill="#e9dfcf"/>
+  <path d="M908 394 L1212 394 L1212 402 L908 402 Z" fill="#a8977f"/>
+  <path d="M960 378 L1080 378" stroke="#fff3df" stroke-width="2" opacity="0.8"/>
+
+  <!-- shaft of late-afternoon light and the bright patch on the floor -->
+  <path d="M952 132 L1168 132 L1060 765 L640 765 Z" fill="url(#beam)" filter="url(#soft)"/>
+  <g filter="url(#softer)">
+    <path d="M640 590 L905 590 L1030 770 L700 770 Z" fill="url(#patch)"/>
+  </g>
+  <path d="M655 600 L895 600 L1015 762 L712 762 Z" fill="#ffd8a0" opacity="0.18" filter="url(#soft)"/>
+  <!-- window-bar shadows inside the patch -->
+  <g opacity="0.16" stroke="#3d2614" filter="url(#soft)">
+    <path d="M778 598 L858 765" stroke-width="12"/>
+    <path d="M668 678 L960 678" stroke-width="10"/>
+  </g>
+
+  <!-- worktable against the back-left -->
+  <g>
+    <path d="M396 476 L414 476 L412 405 L398 405 Z" fill="#4c3626"/>
+    <path d="M742 476 L758 476 L756 405 L744 405 Z" fill="#4c3626"/>
+    <!-- table shadow, thrown forward-left -->
+    <path d="M350 472 L790 472 L720 610 L250 610 Z" fill="#1e120a" opacity="0.28" filter="url(#soft)"/>
+    <path d="M358 470 L376 470 L372 572 L356 572 Z" fill="#5a4030"/>
+    <path d="M766 470 L784 470 L786 572 L770 572 Z" fill="#5a4030"/>
+    <path d="M380 388 L762 388 L792 452 L348 452 Z" fill="url(#tabletop)"/>
+    <path d="M348 452 L792 452 L792 470 L348 470 Z" fill="#5f432d"/>
+    <path d="M380 388 L762 388" stroke="#b08a63" stroke-width="2"/>
+    <!-- papers, a notebook -->
+    <path d="M410 412 L500 404 L512 440 L418 448 Z" fill="#e8dfcc"/>
+    <path d="M420 418 L496 412 M422 426 L498 420 M424 434 L470 430" stroke="#9c8f7a" stroke-width="1.5"/>
+    <path d="M660 400 L736 398 L748 432 L668 436 Z" fill="#3f4a4a"/>
+    <path d="M668 436 L748 432 L748 437 L668 441 Z" fill="#2c3434"/>
+    <!-- the tin with pencils -->
+    <ellipse cx="600" cy="436" rx="26" ry="8" fill="#2a1d14" opacity="0.4"/>
+    <path d="M576 398 L576 432 A24 7 0 0 0 624 432 L624 398 Z" fill="url(#tin)"/>
+    <ellipse cx="600" cy="398" rx="24" ry="7" fill="#9fb0ab"/>
+    <ellipse cx="600" cy="398" rx="20" ry="5" fill="#3e4644"/>
+    <path d="M590 398 L582 352" stroke="#d9a83a" stroke-width="5" stroke-linecap="round"/>
+    <path d="M582 352 L580 344" stroke="#3a2a1f" stroke-width="3" stroke-linecap="round"/>
+    <path d="M606 398 L614 360" stroke="#7c9a6d" stroke-width="5" stroke-linecap="round"/>
+    <path d="M598 398 L600 368" stroke="#c96f4f" stroke-width="4" stroke-linecap="round"/>
+    <!-- the loose pencil -->
+    <path d="M528 444 L586 424" stroke="#e0b043" stroke-width="5" stroke-linecap="round"/>
+    <path d="M586 424 L595 421" stroke="#e7c9a3" stroke-width="4" stroke-linecap="round"/>
+    <path d="M528 444 L523 446" stroke="#d08a90" stroke-width="5" stroke-linecap="round"/>
+    <!-- a mug -->
+    <path d="M520 392 L520 414 A12 4 0 0 0 544 414 L544 392 Z" fill="#c8bba3"/>
+    <ellipse cx="532" cy="392" rx="12" ry="4" fill="#4a3628"/>
+    <path d="M544 397 Q554 403 544 410" stroke="#c8bba3" stroke-width="3" fill="none"/>
+  </g>
+
+  <!-- microphone stand beside the chair -->
+  <g stroke="#2a2420" stroke-linecap="round">
+    <path d="M396 780 L360 800 M396 780 L430 802 M396 780 L398 806" stroke-width="4"/>
+    <path d="M396 780 L396 590" stroke-width="5"/>
+    <path d="M396 600 L474 612" stroke-width="4"/>
+    <path d="M474 612 L488 616" stroke="#4d4740" stroke-width="12"/>
+  </g>
+  <path d="M360 800 L300 860 L330 860 L398 806 Z" fill="#1d120a" opacity="0.2" filter="url(#soft)"/>
+
+  <!-- the empty chair, turned away from the table -->
+  <g>
+    <!-- long shadow toward the front-left -->
+    <path d="M462 760 L612 740 L560 880 L380 900 Z" fill="#1d120a" opacity="0.32" filter="url(#soft)"/>
+    <!-- back legs -->
+    <path d="M470 702 L478 702 L476 790 L468 790 Z" fill="#4a3122"/>
+    <path d="M596 684 L604 684 L606 760 L598 760 Z" fill="#4a3122"/>
+    <!-- seat -->
+    <path d="M462 696 L594 678 L630 738 L490 762 Z" fill="#8a6142"/>
+    <path d="M490 762 L630 738 L630 748 L490 772 Z" fill="#5d3f2a"/>
+    <path d="M470 700 L590 684" stroke="#a87c57" stroke-width="2"/>
+    <!-- front legs -->
+    <path d="M488 770 L497 770 L495 838 L486 838 Z" fill="#5a3b27"/>
+    <path d="M622 744 L631 744 L634 812 L625 812 Z" fill="#5a3b27"/>
+    <path d="M492 812 L628 790" stroke="#4a3122" stroke-width="4"/>
+    <!-- back posts and rails (backrest on the table side) -->
+    <path d="M462 698 L454 552 L464 552 L472 698 Z" fill="#6b4831"/>
+    <path d="M486 760 L480 610 L490 610 L496 760 Z" fill="#7a5238"/>
+    <path d="M454 560 L486 620 L486 636 L454 576 Z" fill="#8a6142"/>
+    <path d="M456 600 L484 652 L484 664 L456 612 Z" fill="#7a5238"/>
+    <path d="M454 552 L464 552 L490 610 L480 610 Z" fill="#9b7150"/>
+  </g>
+
+  <!-- cable from the amplifier, coiled on the floor -->
+  <path d="M1096 742 C1040 770 980 800 900 812 C820 824 760 800 720 820 C690 836 700 868 740 870 C790 872 800 840 760 838" stroke="#151210" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M760 838 L748 846" stroke="#9a9a94" stroke-width="6" stroke-linecap="round"/>
+
+  <!-- the small guitar amplifier -->
+  <g>
+    <path d="M1080 772 L1258 772 L1180 900 L990 904 Z" fill="#1a100a" opacity="0.38" filter="url(#soft)"/>
+    <!-- top -->
+    <path d="M1078 636 L1250 636 L1278 610 L1106 610 Z" fill="#3b352e"/>
+    <!-- worn patch where hands lift it -->
+    <ellipse cx="1176" cy="622" rx="54" ry="11" fill="url(#wear)"/>
+    <!-- right side -->
+    <path d="M1250 636 L1278 610 L1278 744 L1250 772 Z" fill="#1e1a17"/>
+    <!-- front -->
+    <rect x="1078" y="636" width="172" height="136" fill="url(#tolex)"/>
+    <rect x="1078" y="636" width="172" height="26" fill="#2c2722"/>
+    <circle cx="1104" cy="649" r="4.5" fill="#c9c2b4"/>
+    <circle cx="1124" cy="649" r="4.5" fill="#c9c2b4"/>
+    <circle cx="1144" cy="649" r="4.5" fill="#c9c2b4"/>
+    <circle cx="1164" cy="649" r="4.5" fill="#c9c2b4"/>
+    <circle cx="1228" cy="649" r="3" fill="#d9632e"/>
+    <circle cx="1090" cy="649" r="3.5" fill="#111"/>
+    <rect x="1088" y="668" width="152" height="94" rx="4" fill="url(#grille)"/>
+    <rect x="1088" y="668" width="152" height="94" rx="4" fill="none" stroke="#1a1714" stroke-width="3"/>
+    <rect x="1148" y="742" width="32" height="8" rx="2" fill="#b9b2a2" opacity="0.7"/>
+    <!-- scuffed corners -->
+    <path d="M1078 636 L1086 636 L1078 644 Z" fill="#6f604f"/>
+    <path d="M1250 772 L1242 772 L1250 764 Z" fill="#6f604f"/>
+    <!-- leather handle, its middle worn pale -->
+    <path d="M1146 624 Q1176 604 1206 624" stroke="#2b2017" stroke-width="9" fill="none" stroke-linecap="round"/>
+    <path d="M1162 615 Q1176 608 1190 615" stroke="#8b6c4f" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <!-- a guitar pick left on top -->
+    <path d="M1222 620 L1232 618 L1228 628 Z" fill="#d9a441"/>
+  </g>
+
+  <!-- a sheet of lyrics on the floor -->
+  <path d="M842 912 L928 900 L946 948 L856 962 Z" fill="#e6dcc7" opacity="0.92"/>
+  <path d="M852 918 L922 908 M856 928 L926 918 M858 938 L910 931" stroke="#9e917c" stroke-width="1.5"/>
+
+  <!-- warm grade, grain and vignette -->
+  <rect width="1600" height="1000" fill="#ffb466" opacity="0.06"/>
+  <rect width="1600" height="1000" filter="url(#grain)"/>
+  <rect width="1600" height="1000" fill="url(#vignette)"/>
+</svg>

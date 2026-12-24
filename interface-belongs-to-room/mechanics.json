@@ -1,0 +1,325 @@
+{
+  "version": 1,
+  "values": [
+    {
+      "name": "window width",
+      "group": "window",
+      "value": 288,
+      "unit": "logical px",
+      "source": "brief: THE WINDOW (288 x 120); project.godot viewport_width"
+    },
+    {
+      "name": "window height",
+      "group": "window",
+      "value": 120,
+      "unit": "logical px",
+      "source": "brief: THE WINDOW; project.godot viewport_height"
+    },
+    {
+      "name": "scale steps",
+      "group": "window",
+      "value": "1x, 2x, 3x",
+      "source": "brief: THE WINDOW; scripts/layout.gd SCALES"
+    },
+    {
+      "name": "default scale",
+      "group": "window",
+      "value": 2,
+      "estimated": true
+    },
+    {
+      "name": "scale remembered",
+      "group": "window",
+      "value": true,
+      "source": "brief: STACK (saved to user://); scripts/main.gd save_settings"
+    },
+    {
+      "name": "resizable",
+      "group": "window",
+      "value": false,
+      "source": "brief: STACK; project.godot"
+    },
+    {
+      "name": "drawer height",
+      "group": "drawer",
+      "value": 96,
+      "unit": "logical px",
+      "estimated": true
+    },
+    {
+      "name": "drawer placement",
+      "group": "drawer",
+      "value": "inside the main window, window grows downward",
+      "source": "brief: drawer becomes one window"
+    },
+    {
+      "name": "transport order",
+      "group": "controls",
+      "value": "previous, play/pause, stop, next",
+      "estimated": true
+    },
+    {
+      "name": "transport hit size",
+      "group": "controls",
+      "value": "24 x 16",
+      "unit": "logical px",
+      "estimated": true
+    },
+    {
+      "name": "seek bar hit size",
+      "group": "controls",
+      "value": "280 x 10",
+      "unit": "logical px",
+      "estimated": true
+    },
+    {
+      "name": "volume slider hit size",
+      "group": "controls",
+      "value": "136 x 8",
+      "unit": "logical px",
+      "estimated": true
+    },
+    {
+      "name": "seek click",
+      "group": "controls",
+      "value": "jumps to the clicked point",
+      "estimated": true
+    },
+    {
+      "name": "seek drag readout",
+      "group": "controls",
+      "value": "shows the requested position during the drag, true position on release",
+      "source": "brief: STACK, Audio"
+    },
+    {
+      "name": "keyboard seek step",
+      "group": "controls",
+      "value": 5.0,
+      "unit": "s",
+      "source": "brief: keyboard (left/right arrows seek five seconds)"
+    },
+    {
+      "name": "volume step",
+      "group": "controls",
+      "value": 0.05,
+      "unit": "fraction of full",
+      "estimated": true
+    },
+    {
+      "name": "volume curve",
+      "group": "audio",
+      "value": "gain = slider squared",
+      "estimated": true
+    },
+    {
+      "name": "default volume",
+      "group": "audio",
+      "value": 0.8,
+      "estimated": true
+    },
+    {
+      "name": "time readout click",
+      "group": "controls",
+      "value": "swaps elapsed and remaining (remaining shows a leading minus)",
+      "source": "brief: THE WINDOW"
+    },
+    {
+      "name": "key: play/pause",
+      "group": "keyboard",
+      "value": "space",
+      "source": "brief: keyboard"
+    },
+    {
+      "name": "key: seek",
+      "group": "keyboard",
+      "value": "left / right",
+      "source": "brief: keyboard"
+    },
+    {
+      "name": "key: volume",
+      "group": "keyboard",
+      "value": "up / down",
+      "source": "brief: keyboard"
+    },
+    {
+      "name": "key: mute",
+      "group": "keyboard",
+      "value": "m",
+      "source": "brief: keyboard"
+    },
+    {
+      "name": "key: visualizer mode",
+      "group": "keyboard",
+      "value": "v",
+      "source": "brief: keyboard"
+    },
+    {
+      "name": "key: drawer",
+      "group": "keyboard",
+      "value": "l",
+      "source": "brief: keyboard"
+    },
+    {
+      "name": "key: scale",
+      "group": "keyboard",
+      "value": "1 / 2 / 3",
+      "estimated": true
+    },
+    {
+      "name": "marquee speed",
+      "group": "marquee",
+      "value": 16.0,
+      "unit": "px/s",
+      "estimated": true
+    },
+    {
+      "name": "marquee pause at ends",
+      "group": "marquee",
+      "value": 1.5,
+      "unit": "s",
+      "estimated": true
+    },
+    {
+      "name": "marquee loop",
+      "group": "marquee",
+      "value": "hold, scroll to the end, hold, return to start",
+      "estimated": true
+    },
+    {
+      "name": "visualizer frame rate",
+      "group": "visualizer",
+      "value": 15,
+      "unit": "fps",
+      "source": "brief: THE VISUALIZER (15 fps budget)"
+    },
+    {
+      "name": "visualizer modes",
+      "group": "visualizer",
+      "value": 3,
+      "source": "brief: THE VISUALIZER"
+    },
+    {
+      "name": "visualizer driver",
+      "group": "visualizer",
+      "value": "fitted decay per onset: amplitude strength * exp(-age / tau), motion settles as 1 - exp(-age / tau)",
+      "source": "brief: THE VISUALIZER"
+    },
+    {
+      "name": "voices per frame",
+      "group": "visualizer",
+      "value": 32,
+      "estimated": true
+    },
+    {
+      "name": "palette size",
+      "group": "palette",
+      "value": 16,
+      "source": "brief: THE VISUALIZER / Palette and dither"
+    },
+    {
+      "name": "dither",
+      "group": "palette",
+      "value": "4x4 ordered (Bayer)",
+      "source": "brief: Palette and dither"
+    },
+    {
+      "name": "envelope rate",
+      "group": "analysis",
+      "value": 60,
+      "unit": "Hz",
+      "source": "brief: ANALYSIS TOOL"
+    },
+    {
+      "name": "bands",
+      "group": "analysis",
+      "value": 4,
+      "source": "brief: ANALYSIS TOOL"
+    },
+    {
+      "name": "band edges",
+      "group": "analysis",
+      "value": "200 Hz, 1 kHz, 4 kHz",
+      "estimated": true
+    },
+    {
+      "name": "minimum onset gap",
+      "group": "analysis",
+      "value": 0.09,
+      "unit": "s",
+      "estimated": true
+    },
+    {
+      "name": "shipped audio",
+      "group": "audio",
+      "value": "Ogg Vorbis q6 (192 kbps nominal)",
+      "source": "brief: STACK, Audio"
+    },
+    {
+      "name": "playback clock",
+      "group": "audio",
+      "value": "get_playback_position() + get_time_since_last_mix() - get_output_latency()",
+      "source": "brief: STACK, Audio"
+    },
+    {
+      "name": "autoplay on launch",
+      "group": "startup",
+      "value": true,
+      "source": "brief: WHAT I WANT (opens, and the song plays)"
+    },
+    {
+      "name": "browser opening click",
+      "group": "startup",
+      "value": "title card",
+      "source": "brief: Web export"
+    },
+    {
+      "name": "songs",
+      "group": "playlist",
+      "value": "every WAV in master/, in the order of assets/text/tracks.txt",
+      "source": "person: make this a full player of many tracks"
+    },
+    {
+      "name": "next button / n",
+      "group": "playlist",
+      "value": "next song, keeps playing; after the last song: stop at the top of the list",
+      "estimated": true
+    },
+    {
+      "name": "previous button / b",
+      "group": "playlist",
+      "value": "restart the song if past 3 s (or on the first song), otherwise the previous song",
+      "estimated": true
+    },
+    {
+      "name": "previous restart threshold",
+      "group": "playlist",
+      "value": 3.0,
+      "unit": "s",
+      "estimated": true
+    },
+    {
+      "name": "song end",
+      "group": "playlist",
+      "value": "plays the next song; after the last, stops at the top",
+      "estimated": true
+    },
+    {
+      "name": "track list",
+      "group": "drawer",
+      "value": "TRACKS page: number, title, length; click a song to play it",
+      "estimated": true
+    },
+    {
+      "name": "drawer pages",
+      "group": "drawer",
+      "value": "TRACKS, LINER, FIDELITY, ABOUT",
+      "source": "brief: THE WINDOW, plus TRACKS for the album"
+    },
+    {
+      "name": "web song loading",
+      "group": "playlist",
+      "value": "each song fetched from tracks/ beside index.html when first needed; the next one fetched in the background",
+      "estimated": true
+    }
+  ]
+}

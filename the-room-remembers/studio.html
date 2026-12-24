@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Studio — The Room Remembers</title>
+  <link rel="stylesheet" href="css/room.css">
+  <link rel="stylesheet" href="css/studio.css">
+</head>
+<body class="studio">
+  <header class="s-top">
+    <div>
+      <h1>Studio</h1>
+      <p class="muted">Private to this browser. Choosing a folder never uploads anything, and your original files are never changed.</p>
+    </div>
+    <nav>
+      <span id="save-state" class="muted small"></span>
+      <button type="button" id="btn-save-version">Save version</button>
+      <button type="button" id="btn-export" class="primary">Export room…</button>
+      <a class="ghost-link" href="index.html" target="_blank" rel="noopener">Open public room</a>
+    </nav>
+  </header>
+
+  <div id="relink-banner" class="banner hidden"></div>
+
+  <div class="s-grid">
+    <!-- LIBRARY -->
+    <section class="s-col library" aria-label="Music library">
+      <h2>Library</h2>
+      <div class="lib-buttons">
+        <button type="button" id="btn-folder">Choose music folder…</button>
+        <label class="filebtn">Choose files…<input type="file" id="in-files" multiple accept="audio/*,.mp3,.wav,.m4a,.aif,.aiff,.flac,.ogg"></label>
+        <input type="file" id="in-folder" webkitdirectory directory multiple class="hidden">
+      </div>
+      <input type="search" id="lib-search" placeholder="Search by file name, title, artist or album" aria-label="Search the library">
+      <p id="lib-count" class="muted small"></p>
+      <ul id="lib-list" class="lib-list"></ul>
+    </section>
+
+    <!-- ROOM -->
+    <section class="s-col room-col" aria-label="Room editor">
+      <div class="mode-row">
+        <div class="seg" role="group" aria-label="How the music is connected">
+          <button type="button" data-mode="stems" class="seg-b">Stems</button>
+          <button type="button" data-mode="master" class="seg-b">Stereo master</button>
+        </div>
+        <div class="seg" role="group" aria-label="Clicking the picture">
+          <button type="button" data-tool="listen" class="seg-b" title="Click to walk the listener">Listen</button>
+          <button type="button" data-tool="place" class="seg-b" title="Click to place the selected sound">Place sound</button>
+          <button type="button" data-tool="floor" class="seg-b" title="Drag the corners of the walkable floor">Floor</button>
+        </div>
+      </div>
+      <div class="s-stage" id="s-stage"><canvas id="s-canvas" tabindex="0" aria-label="Room editor"></canvas></div>
+      <div class="s-transport">
+        <button type="button" id="s-play" class="round" aria-label="Play"><span class="ico play"></span></button>
+        <span class="time"><span id="s-now">0:00</span> / <span id="s-dur">0:00</span></span>
+        <input type="range" id="s-seek" min="0" max="1000" value="0" aria-label="Song position">
+        <label class="check small" id="wrap-bypass"><input type="checkbox" id="s-bypass"> Bypass (original mix)</label>
+        <label class="check small" id="wrap-align"><input type="checkbox" id="s-align"> Alignment check (all stems, equal, no room)</label>
+        <label class="check small" id="wrap-ref"><input type="checkbox" id="s-ref"> Hear reference master</label>
+        <button type="button" id="s-start-here" class="small-b">Use listener spot as starting position</button>
+      </div>
+      <p id="s-tip" class="muted small tip"></p>
+      <div id="sources-panel"></div>
+    </section>
+
+    <!-- DETAILS -->
+    <section class="s-col details" aria-label="Room details">
+      <h2>Room details</h2>
+      <label class="field"><span>Title</span><input id="d-title" type="text"></label>
+      <label class="field"><span>Artist</span><input id="d-artist" type="text"></label>
+      <label class="field"><span>Release or project</span><input id="d-release" type="text"></label>
+      <label class="field"><span>Collaborator credits (one per line, “Role: Name”)</span><textarea id="d-credits" rows="4"></textarea></label>
+      <label class="field"><span>Spotify track URL (optional) — shown as “Hear the original on Spotify”</span><input id="d-spotify" type="url" placeholder="https://open.spotify.com/track/…"></label>
+      <p id="d-spotify-warn" class="warn small hidden">That doesn't look like an open.spotify.com track link.</p>
+      <div class="art-row">
+        <div>
+          <span class="lbl">Room image</span>
+          <div class="thumb" id="t-room"></div>
+          <label class="filebtn small">Replace…<input type="file" id="in-room-img" accept="image/*"></label>
+          <button type="button" id="btn-room-demo" class="small-b">Use demo room</button>
+        </div>
+        <div>
+          <span class="lbl">Cover image</span>
+          <div class="thumb" id="t-cover"></div>
+          <label class="filebtn small">Choose…<input type="file" id="in-cover-img" accept="image/*"></label>
+          <button type="button" id="btn-cover-clear" class="small-b">Remove</button>
+        </div>
+      </div>
+      <h3>Publishing</h3>
+      <label class="check"><input type="checkbox" id="x-on"> Publish only an excerpt</label>
+      <div id="x-fields" class="x-fields">
+        <label class="field"><span>From (m:ss)</span><input id="x-start" type="text" value="0:00"></label>
+        <label class="field"><span>To (m:ss)</span><input id="x-end" type="text" value="1:00"></label>
+        <button type="button" id="x-here" class="small-b">Start at current position</button>
+      </div>
+      <p class="muted small">The excerpt is cut from your audio at export as a WAV file. Your originals stay as they are.</p>
+      <h3>Versions</h3>
+      <p class="muted small">Room version <b id="v-hash"></b> · revision <b id="v-rev"></b>. Walks remember the version they were recorded in.</p>
+      <ul id="v-list" class="v-list"></ul>
+      <button type="button" id="btn-reset" class="small-b danger">Start over from the demo room</button>
+    </section>
+  </div>
+
+  <dialog id="dlg-export" class="dlg wide">
+    <form method="dialog">
+      <h3>Export room</h3>
+      <div id="export-body"></div>
+      <menu><button value="cancel">Cancel</button><button value="ok" id="export-go" class="primary">Download .zip</button></menu>
+    </form>
+  </dialog>
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script src="js/core.js"></script>
+  <script src="js/demo-composition.js"></script>
+  <script src="js/audio-engine.js"></script>
+  <script src="js/room-view.js"></script>
+  <script src="js/walks.js"></script>
+  <script src="js/files.js"></script>
+  <script src="room.js"></script>
+  <script src="js/studio.js"></script>
+</body>
+</html>

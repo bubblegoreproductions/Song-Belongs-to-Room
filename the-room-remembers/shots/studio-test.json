@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "steps": [
+    {
+      "step": "studio index",
+      "passed": true,
+      "detail": "indexed 8 files by name; decoded none of them yet"
+    },
+    {
+      "step": "studio search",
+      "passed": true,
+      "detail": "\u201csession 7\u201d found 2 files, \u201ccopper\u201d found 1"
+    },
+    {
+      "step": "studio master",
+      "passed": true,
+      "detail": "built around one song (28.00 s), only that file decoded; at each position its own treatment dominates (0.983, 0.976, 0.989, 0.973); level match 0.0 dB, 3.4 dB, -5.9 dB, 5.6 dB"
+    },
+    {
+      "step": "studio bypass",
+      "passed": true,
+      "detail": "bypass at the window plays the untouched chair path only"
+    },
+    {
+      "step": "studio stems",
+      "passed": true,
+      "detail": "assigned voice-stem.wav (30 s, 0.75 s of leading silence kept) and drone-stem.wav; length mismatch against the 105 s demo layers is flagged, nothing stretched"
+    },
+    {
+      "step": "studio clock",
+      "passed": true,
+      "detail": "paused at 10.657 s, resumed at 10.698 s with all 4 stems restarted together from the same offset"
+    },
+    {
+      "step": "studio relink",
+      "passed": true,
+      "detail": "2 files reported missing with a relink banner; after choosing the folder again they relinked by name and size with the layout unchanged"
+    },
+    {
+      "step": "studio export",
+      "passed": true,
+      "detail": "15 files, 5.14 MB; audio included: audio/voice-stem.wav, audio/drone-stem.wav; none of the other 6 songs in the folder"
+    },
+    {
+      "step": "studio excerpt",
+      "passed": true,
+      "detail": "a 0:05\u20130:15 excerpt exports 4 WAV files (1.68 MB, 468.8 KB, 468.8 KB, 1.68 MB) instead of the full songs"
+    },
+    {
+      "step": "zip",
+      "passed": true,
+      "detail": "exported zip holds 15 files: Open room on this Mac.command, README-ROOM.txt, audio/drone-stem.wav, audio/voice-stem.wav, css/room.css, index.html, js/audio-engine.js, js/core.js, js/demo-composition.js, js/player.js, js/room-view.js, js/walks.js, media/room.svg, room.js, room.json"
+    },
+    {
+      "step": "exported move",
+      "passed": true,
+      "detail": "tap-to-walk covered 0.33 room widths; voice gain 0.939\u21920.263, window tone 0.155\u21920.923"
+    },
+    {
+      "step": "exported act",
+      "passed": true,
+      "detail": "recorded a walk and replayed it: countdown then take of 8.006 s, 162 route points; during a 0.9 s pause the song moved 0 s and the recorder added 0 points; early Stop worked | at 2 s: replay vs saved route 0.0e+0, mix diff 0.0e+0, vs live take 0; at 4.5 s: replay vs saved route 0.0e+0, mix diff 0.0e+0, vs live take 0; at 7 s: replay vs saved route 0.0e+0, mix diff 0.0e+0, vs live take 0"
+    },
+    {
+      "step": "exported hud",
+      "passed": true,
+      "detail": "title, song clock 0:03/1:45, Explore/Record/Replay, 4 walk-to buttons, sound labels on the artwork, credits say \u201cDemo composition\u201d"
+    },
+    {
+      "step": "exported load",
+      "passed": true,
+      "detail": "room and four demo layers ready in 0 ms"
+    },
+    {
+      "step": "exported enter",
+      "passed": true,
+      "detail": "silent before Enter (false), song advanced 1.173 s after Enter, ctx running"
+    },
+    {
+      "step": "exported keys",
+      "passed": true,
+      "detail": "arrow key moved x 0.559\u21920.423"
+    },
+    {
+      "step": "exported sync",
+      "passed": true,
+      "detail": "4 sources running on one clock, started together at offset 0"
+    },
+    {
+      "step": "exported record",
+      "passed": true,
+      "detail": "countdown then take of 8.006 s, 162 route points; during a 0.9 s pause the song moved 0 s and the recorder added 0 points; early Stop worked"
+    },
+    {
+      "step": "exported replay",
+      "passed": true,
+      "detail": "at 2 s: replay vs saved route 0.0e+0, mix diff 0.0e+0, vs live take 0; at 4.5 s: replay vs saved route 0.0e+0, mix diff 0.0e+0, vs live take 0; at 7 s: replay vs saved route 0.0e+0, mix diff 0.0e+0, vs live take 0"
+    },
+    {
+      "step": "exported share",
+      "passed": true,
+      "detail": "link code 153 chars, largest route error 0.001; localhost and LAN addresses are never offered as public links"
+    },
+    {
+      "step": "exported version",
+      "passed": true,
+      "detail": "a walk from room version deadbeef opened a warning instead of playing"
+    },
+    {
+      "step": "exported limit",
+      "passed": true,
+      "detail": "take ended by itself at 3 s (reason: limit); real limit is 90 s"
+    },
+    {
+      "step": "exported media",
+      "passed": true,
+      "detail": "all 4 sound files loaded"
+    },
+    {
+      "step": "exported layout",
+      "passed": true,
+      "detail": "controls start at 465 px, room ends at 465 px (1280\u00d7713)"
+    },
+    {
+      "step": "missing-audio move",
+      "passed": true,
+      "detail": "tap-to-walk covered 0.33 room widths; voice gain 0.939\u21920.263, window tone 0.155\u21920.923"
+    },
+    {
+      "step": "missing-audio hud",
+      "passed": true,
+      "detail": "title, song clock 0:03/1:45, Explore/Record/Replay, 4 walk-to buttons, sound labels on the artwork, credits say \u201cDemo composition\u201d"
+    },
+    {
+      "step": "missing-audio media",
+      "passed": true,
+      "detail": "missing: drone-stem.wav \u2014 reported, and the room plays without it"
+    }
+  ]
+}

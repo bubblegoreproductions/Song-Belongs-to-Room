@@ -1,0 +1,10 @@
+.DS_Store
+.godot/
+target/
+builds/
+.venv/
+__pycache__/
+node_modules/
+*.wav
+*.ogg
+*.mp3

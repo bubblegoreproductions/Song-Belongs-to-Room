@@ -1,0 +1,18 @@
+[package]
+name = "ibr-analyze"
+version = "0.1.0"
+edition = "2021"
+description = "Offline room analysis: RMS envelope, four bands, onsets and decay fits baked into an .ibrv sidecar."
+
+[[bin]]
+name = "ibr-analyze"
+path = "src/main.rs"
+
+[[bin]]
+name = "ibr-placeholder-wav"
+path = "src/bin/placeholder_wav.rs"
+
+[dependencies]
+ibr-core = { path = "../ibr-core" }
+hound = "3.5"
+rustfft = "6.2"

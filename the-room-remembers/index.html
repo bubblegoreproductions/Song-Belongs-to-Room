@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#140f0b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>The Room Remembers</title>
+  <link rel="stylesheet" href="css/room.css">
+</head>
+<body>
+  <div id="app" class="app">
+    <header class="top">
+      <div class="titleblock">
+        <h1 id="room-title">The Room Remembers</h1>
+        <p id="room-byline">Brice Frillici · Song Belongs To Room</p>
+      </div>
+      <nav class="top-actions">
+        <button type="button" class="ghost" id="btn-credits">Credits</button>
+        <button type="button" class="ghost" id="btn-settings" aria-label="Settings">Settings</button>
+      </nav>
+    </header>
+
+    <main class="stage-wrap">
+      <div id="stage" class="stage">
+        <canvas id="room-canvas" tabindex="0" aria-label="The room. Click or tap the floor to walk there, drag to keep walking, or use the arrow keys."></canvas>
+
+        <div id="enter" class="overlay enter">
+          <div class="enter-card">
+            <p class="eyebrow">An interactive music work</p>
+            <h2 id="enter-title">The Room Remembers</h2>
+            <p class="lead">A room just after a recording session. The song is still happening in it: the chair holds the voice, the amplifier the guitar, the pencil and tin on the table the rhythm, and a sustained tone drifts in through the window.</p>
+            <p class="lead small">Walk, and the music changes its focus. Headphones help, but a phone speaker works.</p>
+            <button type="button" id="btn-enter" class="primary big" disabled>Preparing the room…</button>
+            <p id="enter-note" class="note"></p>
+          </div>
+        </div>
+
+        <div id="countdown" class="overlay countdown hidden" aria-live="assertive"><span id="countdown-n">3</span><small>Recording starts from the top of the song</small></div>
+        <div id="resume" class="overlay resume hidden">
+          <button type="button" id="btn-resume" class="primary big">Tap to resume</button>
+          <p class="note">The music paused. It will continue from <span id="resume-at">0:00</span>.</p>
+        </div>
+        <div id="hint" class="hint hidden" aria-live="polite"></div>
+        <div id="rec-badge" class="rec-badge hidden" aria-live="off"><span class="dot"></span><span id="rec-time">0:00</span><span class="of"> / <span id="rec-limit">1:30</span></span></div>
+      </div>
+    </main>
+
+    <section class="dock" aria-label="Controls">
+      <div class="row transport">
+        <button type="button" id="btn-play" class="round" aria-label="Pause" disabled><span class="ico pause"></span></button>
+        <div class="time" aria-label="Song position"><span id="t-now">0:00</span><span class="sep">/</span><span id="t-dur">0:00</span></div>
+        <div class="progress" aria-hidden="true"><div id="progress-bar"></div></div>
+        <div class="modes" role="group" aria-label="Mode">
+          <button type="button" id="btn-explore" class="mode" aria-pressed="true">Explore</button>
+          <button type="button" id="btn-record" class="mode rec">Record a walk</button>
+          <button type="button" id="btn-replay" class="mode">Replay</button>
+        </div>
+      </div>
+      <div class="row goto" role="group" aria-label="Walk toward">
+        <span class="goto-label">Walk to</span>
+        <div id="goto-buttons" class="goto-buttons"></div>
+      </div>
+
+      <div id="take-panel" class="panel hidden" aria-live="polite">
+        <div class="panel-head"><strong id="take-title">Take</strong><span id="take-info" class="muted"></span></div>
+        <div class="panel-body take-actions">
+          <label class="field"><span>Name</span><input id="take-name" type="text" maxlength="60" autocomplete="off"></label>
+          <button type="button" id="take-replay">Replay</button>
+          <button type="button" id="take-save" class="primary">Save</button>
+          <button type="button" id="take-another">Record another</button>
+        </div>
+        <div id="share-box" class="share hidden"></div>
+      </div>
+
+      <div id="walks-panel" class="panel hidden">
+        <div class="panel-head"><strong>Walks</strong><span class="muted">Saved only in this browser until you share them.</span><button type="button" class="ghost close" id="walks-close" aria-label="Close">Close</button></div>
+        <ul id="walks-list" class="walks"></ul>
+        <div class="panel-foot">
+          <label class="filebtn">Open a walk file…<input type="file" id="walk-file" accept=".json,application/json"></label>
+          <label class="check"><input type="checkbox" id="opt-route-inline" checked> Show route while replaying</label>
+        </div>
+      </div>
+      <p id="status-line" class="status-line" aria-live="polite"></p>
+    </section>
+  </div>
+
+  <dialog id="dlg-credits" class="dlg">
+    <form method="dialog">
+      <div id="credits-body"></div>
+      <menu><button value="close" class="primary">Close</button></menu>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-settings" class="dlg">
+    <form method="dialog">
+      <h3>Settings</h3>
+      <label class="check"><input type="checkbox" id="opt-reduced"> Reduced motion</label>
+      <label class="check"><input type="checkbox" id="opt-labels" checked> Show the names of the sounds</label>
+      <label class="check"><input type="checkbox" id="opt-route" checked> Show the route while replaying</label>
+      <p class="muted small">Keys: arrows or WASD walk · Space pauses · R records · Esc stops.</p>
+      <menu><button value="close" class="primary">Done</button></menu>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-confirm" class="dlg">
+    <form method="dialog">
+      <h3 id="confirm-title">Check</h3>
+      <div id="confirm-body"></div>
+      <menu><button value="cancel" id="confirm-cancel">Cancel</button><button value="ok" id="confirm-ok" class="primary">OK</button></menu>
+    </form>
+  </dialog>
+
+  <div id="live" class="sr-only" aria-live="polite"></div>
+
+  <script src="room.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/demo-composition.js"></script>
+  <script src="js/audio-engine.js"></script>
+  <script src="js/room-view.js"></script>
+  <script src="js/walks.js"></script>
+  <script src="js/player.js"></script>
+</body>
+</html>

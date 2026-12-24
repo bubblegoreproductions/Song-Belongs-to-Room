@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "steps": [
+    {
+      "step": "move",
+      "passed": true,
+      "detail": "tap-to-walk covered 0.33 room widths; voice gain 0.939\u21920.263, window tone 0.155\u21920.923"
+    },
+    {
+      "step": "act",
+      "passed": true,
+      "detail": "recorded a walk and replayed it: countdown then take of 8.001 s, 161 route points; during a 0.9 s pause the song moved 0 s and the recorder added 0 points; early Stop worked | at 2 s: replay vs saved route 0.0e+0, mix diff 0.0e+0, vs live take 0; at 4.5 s: replay vs saved route 0.0e+0, mix diff 0.0e+0, vs live take 0; at 7 s: replay vs saved route 0.0e+0, mix diff 0.0e+0, vs live take 0"
+    },
+    {
+      "step": "hud",
+      "passed": true,
+      "detail": "title, song clock 0:03/1:45, Explore/Record/Replay, 4 walk-to buttons, sound labels on the artwork, credits say \u201cDemo composition\u201d"
+    },
+    {
+      "step": "load",
+      "passed": true,
+      "detail": "room and four demo layers ready in 0 ms"
+    },
+    {
+      "step": "enter",
+      "passed": true,
+      "detail": "silent before Enter (false), song advanced 1.162 s after Enter, ctx running"
+    },
+    {
+      "step": "keys",
+      "passed": true,
+      "detail": "arrow key moved x 0.559\u21920.423"
+    },
+    {
+      "step": "sync",
+      "passed": true,
+      "detail": "4 sources running on one clock, started together at offset 0"
+    },
+    {
+      "step": "record",
+      "passed": true,
+      "detail": "countdown then take of 8.001 s, 161 route points; during a 0.9 s pause the song moved 0 s and the recorder added 0 points; early Stop worked"
+    },
+    {
+      "step": "replay",
+      "passed": true,
+      "detail": "at 2 s: replay vs saved route 0.0e+0, mix diff 0.0e+0, vs live take 0; at 4.5 s: replay vs saved route 0.0e+0, mix diff 0.0e+0, vs live take 0; at 7 s: replay vs saved route 0.0e+0, mix diff 0.0e+0, vs live take 0"
+    },
+    {
+      "step": "share",
+      "passed": true,
+      "detail": "link code 164 chars, largest route error 0.002; localhost and LAN addresses are never offered as public links"
+    },
+    {
+      "step": "version",
+      "passed": true,
+      "detail": "a walk from room version deadbeef opened a warning instead of playing"
+    },
+    {
+      "step": "limit",
+      "passed": true,
+      "detail": "take ended by itself at 3 s (reason: limit); real limit is 90 s"
+    },
+    {
+      "step": "layout",
+      "passed": true,
+      "detail": "controls start at 465 px, room ends at 465 px (1280\u00d7713)"
+    }
+  ]
+}
