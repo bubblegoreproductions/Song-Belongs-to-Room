@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PINKY — Song Belongs to Room</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101011;color:#eee;font:14px Arial,sans-serif;--pink:#ff68b0;--line:#444347;color-scheme:dark}
+main{width:min(920px,92%);margin:auto;padding:36px 0 56px}
+header,.bar,.transport,.line,.options{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{margin-bottom:26px}small,.bar,.tag,button,.line,time,summary{font: bold 12px/1.4 'Courier New',monospace;letter-spacing:1px;text-transform:uppercase}
+small,.tag,.by{color:#aaa9af}.tag{line-height:1.8;text-align:right}
+h1{margin:0;line-height:0}h1 svg{width:clamp(130px,26vw,230px);fill:#faf8f6}
+.deck{border:1px solid #545357;background:#242426;padding:14px;box-shadow:inset 0 2px #ffffff19,0 8px 22px #0005;border-radius:6px}
+.bar{padding:0 2px 12px;color:#ccc}.light{display:inline-block;width:8px;height:8px;background:var(--pink);box-shadow:0 0 9px #ff68b08c;margin-right:9px}
+.display{display:grid;grid-template-columns:1fr 1fr;background:#101010;border:2px solid #080808;box-shadow:0 1px #555}
+canvas{display:block;width:100%;image-rendering:pixelated}
+#field{border:0;padding:0;position:relative;align-self:center;background:#111;min-height:0}
+.info{padding:clamp(14px,2.4vw,26px);display:flex;flex-direction:column;justify-content:center;border-left:1px solid #343435}
+h2{font-size:clamp(20px,3vw,32px);line-height:1.07;letter-spacing:-.04em;margin:12px 0 6px;text-wrap:balance}
+.by{line-height:1.4;margin:0 0 18px}.line{color:var(--pink)}time{font-size:clamp(25px,3.5vw,38px);letter-spacing:-2px;font-weight:400}
+.options{gap:5px}.options button{flex:1;font-size:11px;min-height:34px}
+button,summary{cursor:pointer}button{color:inherit;background:#303032;border:1px solid #555459;border-radius:2px;min-height:44px;padding:0 14px}button:hover{border-color:#fff}button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+button[aria-pressed=true],#play{background:var(--pink);color:#161217;border-color:var(--pink)}
+input[type=range]{cursor:pointer;accent-color:var(--pink);height:22px;margin:0}
+#seek{width:100%;margin:11px 0 9px;display:block}
+.transport{gap:6px}.transport button{display:grid;place-items:center;min-width:50px}.transport svg{width:17px;height:17px;fill:currentColor}
+#play{width:78px}#vol{width:15%}#mute{margin-left:auto;padding:0 6px;background:none;border:0}
+#choose{margin-left:10px}
+#notice{color:#bbb;line-height:1.45;margin:14px 2px 28px}
+details{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}summary{padding:15px 0;color:#dedde0}
+.row{width:100%;text-align:left;display:grid;grid-template-columns:36px 1fr auto auto;align-items:center;gap:12px;border:0;border-top:1px solid #2c2c2e;border-radius:0;background:transparent;padding:12px;font:16px Arial;letter-spacing:0;text-transform:none}
+.row:hover{background:#202022}.row[aria-current=true]{background:#30202a;color:var(--pink)}.row[aria-current=true] small{color:inherit}
+footer{margin-top:28px;color:#aaa;line-height:1.6}
+@media(max-width:690px){main{padding-top:22px}.deck{padding:9px}.display{grid-template-columns:1fr}.info{border-left:none;border-top:1px solid #333}.transport{flex-wrap:wrap}.transport button{padding:0;min-width:38px}#play{width:52px}#vol{width:20%}#choose{width:100%;margin:5px 0 0}.tag,.bar{font-size:10px}.options button{min-height:40px}header{margin-bottom:16px}.by{margin-bottom:12px}.row{padding:12px 3px;gap:6px;grid-template-columns:25px 1fr auto auto}}
+</style></head>
+<body><main>
+<header><h1 aria-label="Pinky"><svg viewBox="0 0 43 7" aria-hidden="true"><path fill-rule="evenodd" d="M0 0h5v1h1v3H5v1H2v2H0zM2 1.5v2h2v-2zM8 0h6v1.5h-2v4h2V7H8V5.5h2v-4H8zM16 7V0h2v1.5h1v1h1v1h1V0h2v7h-2V6h-1V5h-1V4h-1v3zM25 0h2v3h1V2h1V0h2v2h-1v1h-1v1h1v1h1v2h-2V5h-1V4h-1v3h-2zM33 0h2v2h1v1h1V2h1V0h2v3h-1v1h-1v1h-.5v2h-2V5H35V4h-1V3h-1z"/><path fill="#ff68b0" d="M41 5h2v2h-2z"/></svg></h1>
+<div class="tag">Song Belongs to Room<br>Brice Frillici · Vol. 1</div></header>
+<section class="deck" aria-label="Room player">
+<div class="bar"><span><i class="light"></i><span id="state">Visual preview</span></span><span id="count"></span></div>
+<div class="display">
+<button id="field" aria-label="Cycle visual mode"><canvas width="120" height="64"></canvas></button>
+<div class="info"><div class="line"><time id="clock"></time><span id="tail"></span></div>
+<h2 id="title"></h2><p class="by" id="writer"></p>
+<div class="options"><button>Rings</button><button>Strings</button><button>Drift</button></div></div></div>
+<input type="range" id="seek" min="0" step=".01" value="0" aria-label="Seek">
+<div class="transport">
+<button id="prev" aria-label="Previous track"><svg viewBox="0 0 16 16"><path d="M1 1h3v14H1zM15 1v14L4 8z"/></svg></button>
+<button id="play" aria-label="Play"><svg viewBox="0 0 16 16"><path id="symbol"/></svg></button>
+<button id="stop" aria-label="Stop"><svg viewBox="0 0 16 16"><path d="M2 2h12v12H2z"/></svg></button>
+<button id="next" aria-label="Next track"><svg viewBox="0 0 16 16"><path d="M12 1h3v14h-3zM1 1v14l11-7z"/></svg></button>
+<button id="mute">Mute</button><input id="vol" aria-label="Volume" type="range" min="0" max="1" step=".01" value=".8">
+<button id="choose">+ Open MP3s</button><input type="file" accept=".mp3,audio/mpeg" multiple hidden id="files">
+</div></section>
+<p id="notice" role="status"></p>
+<details open><summary>Track list</summary><div id="list"></div></details>
+<footer><small>About the room</small><br>Each pulse follows the decay of a sound in the original recording. Choose a track, then switch between rings, strings and drift to see how long the room holds each note. Local MP3s stay on your device.</footer>
+</main><script>
+const rooms=/*ROOM_DATA*/[];
+const $=id=>document.getElementById(id), pad=n=>String(n).padStart(2,'0');
+const format=t=>Math.floor(t/60)+':'+pad(Math.floor(t%60));
+const ctx=document.querySelector('canvas').getContext('2d'), image=ctx.createImageData(120,64);
+const levels=new Float32Array(120*64), bayer=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+const modes=[...document.querySelectorAll('.options button')];
+let mode=0,index=0,frame=-1,playing=false,position=0,start=0,audio=null,url='',message='';
+const local=new Map();
+function seed(i,k){
+ let x=(Math.imul(i,374761393)+Math.imul(k,668265263))>>>0;
+ x=Math.imul(x^(x>>>13),1274126177);
+ return ((x^(x>>>16))&65535)/65535;
+}
+// PINKY's 120 by 64 shader field, evaluated in the browser at 15 fps.
+function draw(t){
+ const k=Math.floor(t*15);
+ if(frame===k)return;
+ frame=k;t=k/15;
+ const events=rooms[index].events;
+ let i=events.length-1;
+ while(i>=0&&events[i][0]>t)i--;
+ $('tail').textContent='Tail '+(i<0?0:events[i][3]).toFixed(2)+' s';
+ levels.fill(0);
+ const disp=new Float32Array(480),glow=[0,0,0,0];
+ let total=0,n=0;
+ for(;i>=0&&n<32;i--){
+  const [at,strength,band,tau]=events[i],age=t-at;
+  if(age>6.91*tau)continue;
+  n++;
+  const a=strength*Math.exp(-age/tau),x0=120*seed(i,1),s=seed(i,2),z=seed(i,3);
+  total+=a;
+  if(mode===1){
+   glow[band]+=a;
+   const ph=Math.cos(2*Math.PI*(Math.min(9,Math.max(.12,.9/tau))*age+seed(i,4)));
+   for(let x=0;x<120;x++)disp[120*band+x]+=a*ph*Math.sin(Math.PI*(1+Math.floor(z*3))*(x+.5)/120);
+  }else{
+   const rings=mode===0, r=rings?(10+36*s)*(1-Math.exp(-2*age/tau)):0;
+   const w=rings ? .7+1.3*Math.sqrt(tau):.6+.9*Math.sqrt(tau);
+   const travel=(8+26*Math.min(1,tau/2))*(1-Math.exp(-age/tau));
+   for(let j=0;j<(rings?1:3);j++){
+    const angle=2*Math.PI*(z+j/3);
+    const cx=rings?x0:x0+Math.cos(angle)*travel,cy=rings?(.15+.7*(3-band)/3)*64:s*64+(.6*Math.sin(angle)+.4)*travel;
+    const span=r+4*w;
+    for(let y=Math.max(0,Math.floor(cy-span));y<Math.min(64,cy+span);y++){
+     for(let x=Math.max(0,Math.floor(cx-span));x<Math.min(120,cx+span);x++){
+      const d=Math.sqrt((x+.5-cx)**2+(y+.5-cy)**2)-r;
+      levels[y*120+x]+=a*Math.exp(-d*d/(2*w*w));
+     }
+    }
+   }
+  }
+ }
+ if(mode===1)for(let b=0;b<4;b++)for(let x=0;x<120;x++){
+  const line=(3.5-b)*16+disp[120*b+x]*7.04,g=glow[b];
+  for(let y=0;y<64;y++){
+   const d=Math.abs(y+.5-line);
+   levels[y*120+x]+=Math.exp(-d*d/.9)*(.35+.65*Math.min(g,1))+.25*g*Math.exp(-d/(2+4*g));
+  }
+ }
+ for(let j=0;j<levels.length;j++){
+  const l=15-14*Math.exp(-2.2*levels[j]/Math.max(1,total/2.5)),lo=Math.floor(l);
+  const c=17*(lo+(l-lo>(bayer[((j/120|0)%4)*4+j%4]+.5)/16));
+  image.data.fill(c,j*4,j*4+3);image.data[j*4+3]=255;
+ }
+ ctx.putImageData(image,0,0);
+}
+function setMode(m){
+ mode=m%3;frame=-1;
+ modes.forEach((b,j)=>b.setAttribute('aria-pressed',j===mode));
+}
+modes.forEach((b,j)=>b.onclick=()=>setMode(j));
+$('field').onclick=()=>setMode(mode+1);
+const rows=rooms.map((r,j)=>{
+ const b=document.createElement('button');
+ b.className='row';
+ for(const [tag,value] of [['small',pad(j+1)],['span',r.title],['small',''],['small',format(r.duration)]]){
+  const el=document.createElement(tag);el.textContent=value;b.append(el);
+ }
+ b.onclick=()=>{select(j,true);if(window.scrollY>100)window.scrollTo(0,0)};
+ $('list').append(b);return b;
+});
+function status(){
+ $('state').textContent=(audio?'Local MP3':'Visual preview')+(playing?' / Playing':'');
+ $('notice').textContent=message||(audio?'Playing from your device. No files are uploaded.':'Press play for silent visuals, or open a matching MP3 to listen. Files stay on your device.');
+ $('symbol').setAttribute('d',playing?'M2 1h4v14H2zM10 1h4v14h-4z':'M3 1v14l12-7z');
+ $('play').setAttribute('aria-label',playing?'Pause':'Play');
+}
+function now(){
+ return audio?audio.currentTime:position+(playing?(performance.now()-start)/1000:0);
+}
+function pause(){
+ position=now();playing=false;audio?.pause();status();
+}
+function play(){
+ if(now()>=Number($('seek').max))seek(0);
+ start=performance.now();playing=true;status();
+ const active=audio;
+ if(active)active.play().catch(e=>{
+  if(active!==audio||e.name==='AbortError')return;
+  message='Playback could not start. Try another MP3 or press Play again.';pause();
+ });
+}
+function seek(t){
+ position=t;start=performance.now();if(audio)audio.currentTime=t;frame=-1;
+}
+function advance(){
+ if(index+1===rooms.length)select(0,false);
+ else select(index+1,true);
+}
+function select(j,run){
+ if(audio){audio.onended=audio.onloadedmetadata=audio.onerror=null;audio.pause();URL.revokeObjectURL(url);audio=null}
+ playing=false;position=0;index=j;frame=-1;message='';
+ const r=rooms[j];
+ $('count').textContent='Track '+pad(j+1)+' / '+rooms.length;
+ $('title').textContent=r.title;$('writer').textContent='Written by '+r.writer;
+ $('seek').max=r.duration;
+ rows.forEach((b,i)=>{b.setAttribute('aria-current',i===j);b.children[2].textContent=local.has(i)?'MP3':''});
+ if(local.has(j)){
+  url=URL.createObjectURL(local.get(j));audio=new Audio(url);
+  audio.volume=Number($('vol').value)**2;audio.muted=$('mute').textContent==='Unmute';
+  audio.onloadedmetadata=()=>{
+   if(!isFinite(audio.duration))return;
+   $('seek').max=audio.duration;
+   if(Math.abs(audio.duration-r.duration)>1)message='This MP3 has a different duration. Visual timing may differ.';
+   status();
+  };
+  audio.onerror=()=>{message='Unable to read this MP3. Choose another file.';pause()};
+  audio.onended=advance;
+ }
+ if(run)play();else status();
+}
+$('play').onclick=()=>playing?pause():play();
+$('stop').onclick=()=>{pause();seek(0)};
+$('prev').onclick=()=>select((index+rooms.length-1)%rooms.length,playing);
+$('next').onclick=()=>select((index+1)%rooms.length,playing);
+$('seek').oninput=e=>seek(+e.target.value);
+$('vol').oninput=e=>{if(audio)audio.volume=(+e.target.value)**2};
+$('mute').onclick=()=>{
+ const muted=$('mute').textContent==='Mute';
+ $('mute').textContent=muted?'Unmute':'Mute';if(audio)audio.muted=muted;
+};
+$('choose').onclick=()=>$('files').click();
+function key(name){return name.toLowerCase().replace(/^\s*\d+[ ._-]+/,'').replace(/[^a-z0-9]/g,'')}
+$('files').onchange=e=>{
+ const matches=new Map();
+ for(const file of e.target.files){
+  if(!/\.mp3$/i.test(file.name)||file.name.startsWith('.'))continue;
+  const k=key(file.name.slice(0,-4));
+  const j=rooms.findIndex(r=>[r.slug,r.file,r.title].some(s=>key(s)===k));
+  if(j>=0)matches.set(j,matches.has(j)?null:file);
+ }
+ e.target.value='';
+ const found=[];
+ for(const [j,file] of matches)if(file){local.set(j,file);found.push(j)}
+ if(!found.length){$('notice').textContent='No unique match. Choose one MP3 per track named by title, for example Mad World.mp3.';return}
+ select(found.includes(index)?index:found[0],true);
+};
+function tick(){
+ let t=now();
+ if(!audio&&playing&&t>=rooms[index].duration){advance();t=0}
+ $('seek').value=t;$('clock').textContent=format(t);
+ draw(t===0&&!playing?8:t);
+ requestAnimationFrame(tick);
+}
+setMode(0);select(0,false);tick();
+</script></body></html>
