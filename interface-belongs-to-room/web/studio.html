@@ -1,0 +1,148 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src blob:; form-action 'none'; base-uri 'none'">
+<title>PINKY · Prepare a listening invitation</title>
+<style>
+body{background:#101011;color:#eee;margin:48px auto;width:min(92%,720px);font:16px/1.5 system-ui}h1{font:bold 44px monospace;letter-spacing:.1em;margin:0}
+span,a{color:#ff78b6}h2{font-size:21px;margin:0 0 12px}section{padding:24px 0;border-top:1px solid #414143;margin-top:24px}
+button,input,textarea,select{padding:12px;border:1px solid #666;background:#222;color:white;max-width:100%;box-sizing:border-box;font:15px system-ui}
+button{cursor:pointer;background:#ff78b6;color:#161217;font-weight:bold;border:0;margin:10px 0}button:disabled{opacity:.45;cursor:default}
+textarea,input[type=url]{width:100%}label.track{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center;padding:5px 0}summary{cursor:pointer}small{color:#bbb}
+</style></head><body>
+<h1>PINKY<span>.</span></h1>Private listening · Artist copy
+<p>Use this page on your Mac. It prepares a locked website locally. Keep this page, your original recordings and the invitation key off Netlify.</p>
+<section><h2>1 · Select your MP3s</h2>
+<p>Open the MP3 folder on PHOTOX. Select the songs you want to share. Use Command+A for the whole folder.</p>
+<input id="files" type="file" multiple accept=".mp3,audio/mpeg">
+<p id="report" role="status"></p>
+<details id="review"><summary>Review matches and choose different files</summary><div id="tracks"></div></details>
+<p><small>Only matched songs are included. Check titles and versions before building. Choose only recordings you have permission to share.</small></p>
+<button id="build" disabled>Build private site</button><p id="progress" role="status"></p>
+<div id="ready" hidden>
+<a id="download" download="PINKY-Private-Site.zip">Download encrypted website ZIP</a>
+<p><a id="save" download="PINKY-Private-Key.txt">Save your private key separately</a> · Keep it safe. Never upload it.</p></div>
+</section>
+<section><h2>2 · Put the locked site on Netlify</h2>
+<p>Unzip the website ZIP. Drag only the extracted folder with index.html, _headers and the encrypted .bin files into <a href="https://app.netlify.com/drop" target="_blank" rel="noopener noreferrer">Netlify Drop</a> for a new site, or use the existing site’s Deploys page. Leave this window open.</p>
+<p>Check that the plain site address shows a locked page. Netlify hosts encrypted files. Anyone with the complete invitation can listen, save a copy or forward access.</p>
+</section>
+<section><h2>3 · Make the listening link</h2>
+<input type="url" id="host" placeholder="https://your-site.netlify.app" aria-label="Netlify address">
+<details><summary>Returning later? Restore the saved key</summary><input type="file" accept=".txt" id="restore"></details>
+<button id="make">Make invitation link</button>
+<p id="result" role="status"></p><textarea hidden id="link" rows="3" readonly aria-label="Private invitation"></textarea>
+<p>Test your link in a private window before sharing. Tap Play to listen. Reopen the original link after refreshing.</p>
+</section>
+<script>
+const songs=/*TRACKS*/[];
+const $=id=>document.getElementById(id);
+const enc=new TextEncoder();
+const decode=s=>new TextDecoder().decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0)));
+const player=decode('@@LISTENER@@'),gate=decode('@@GATE@@'),headers=decode('@@HEADERS@@');
+let files=[],secret='';
+function normal(s){return s.toLowerCase().replace(/^\s*\d+[ ._-]+/,'').replace(/[^a-z0-9]/g,'')}
+const choices=songs.map(r=>{
+ const label=document.createElement('label'),select=document.createElement('select');
+ label.className='track';label.textContent=r.title;label.append(select);$('tracks').append(label);
+ select.onchange=review;
+ return select;
+});
+function review(){
+ const selected=choices.map(s=>s.value).filter(Boolean);
+ const repeated=selected.length!==new Set(selected).size;
+ $('report').textContent=repeated?'One file is assigned twice. Review the tracks.':selected.length+' of '+songs.length+' tracks selected. '+(songs.length-selected.length)+' will be left out.';
+ $('build').disabled=!selected.length||repeated;
+}
+$('files').onchange=e=>{
+ files=Array.from(e.target.files).filter(f=>/\.mp3$/i.test(f.name)&&!f.name.startsWith('.'));
+ songs.forEach((r,i)=>{
+  const menu=choices[i];menu.replaceChildren(new Option('Skip',''));
+  const aliases=[r.slug,r.title,r.file].map(normal);
+  const found=[];
+  files.forEach((file,j)=>{
+   menu.add(new Option(file.name,String(j+1)));
+   if(aliases.includes(normal(file.name.slice(0,-4))))found.push(j+1);
+  });
+  if(found.length===1)menu.value=String(found[0]);
+ });
+ review();$('review').open=choices.every(s=>!s.value);
+};
+// Uncompressed ZIP32. Only fixed ASCII paths and encrypted binary entries are used.
+const crcTable=Uint32Array.from({length:256},(_,c)=>{
+ for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0);
+ return c;
+});
+function archive(){
+ const chunks=[],directory=[];let offset=0;
+ const u16=v=>[v&255,(v>>>8)&255],u32=v=>[...u16(v),...u16(v>>>16)];
+ return {
+  add(name,data){
+   const n=enc.encode(name),size=data.length;
+   let crc=-1;
+   for(let i=0;i<size;i++)crc=(crc>>>8)^crcTable[(crc^data[i])&255];
+   const body=[...u16(20),0,0,0,0,0,0,33,0,...u32(~crc),...u32(size),...u32(size),...u16(n.length),0,0];
+   const header=new Uint8Array([80,75,3,4,...body,...n]);
+   directory.push(new Uint8Array([80,75,1,2,20,0,...body,0,0,0,0,0,0,0,0,0,0,...u32(offset),...n]));
+   chunks.push(header,new Blob([data]));offset+=header.length+size;
+  },
+  finish(){
+   const count=u16(directory.length);
+   const end=new Uint8Array([80,75,5,6,0,0,0,0,...count,...count,...u32(directory.reduce((n,d)=>n+d.length,0)),...u32(offset),0,0]);
+   return new Blob([...chunks,...directory,end],{type:'application/zip'});
+  }
+ };
+}
+function offer(id,blob){
+ const a=$(id);if(a.href)URL.revokeObjectURL(a.href);
+ a.href=URL.createObjectURL(blob);
+}
+function resetLink(){$('link').value='';$('link').hidden=true;$('result').textContent=''}
+$('build').onclick=async()=>{
+ const chosen=choices.flatMap((s,i)=>s.value?[{song:songs[i],file:files[Number(s.value)-1]}]:[]);
+ if(chosen.reduce((n,x)=>n+x.file.size,0)>2e9){$('progress').textContent='Select a smaller set under 2 GB.';return}
+ $('ready').hidden=true;secret='';resetLink();
+ const controls=[...choices,$('files'),$('build'),$('restore'),$('make')];
+ controls.forEach(c=>c.disabled=true);
+ try{
+  const raw=crypto.getRandomValues(new Uint8Array(32));
+  const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt']);
+  const zip=archive(),included=[];
+  async function seal(name,bytes){
+   const iv=crypto.getRandomValues(new Uint8Array(12));
+   const encrypted=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:enc.encode(name)},key,bytes);
+   const data=new Uint8Array(12+encrypted.byteLength);data.set(iv);data.set(new Uint8Array(encrypted),12);
+   zip.add(name,data);
+  }
+  zip.add('index.html',enc.encode(gate));zip.add('_headers',enc.encode(headers));
+  for(const {song,file} of chosen){
+   $('progress').textContent='Encrypting '+song.title+' ('+(included.length+1)+' of '+chosen.length+')';
+   if(!file.size)throw Error('Empty file: '+file.name);
+   const asset='recording-'+included.length+'.bin';
+   await seal(asset,await file.arrayBuffer());included.push({...song,asset});
+  }
+  const page=player.replace('/*ROOM_DATA*/[]',()=>JSON.stringify(included).replaceAll('<','\\u003c'));
+  await seal('room.bin',enc.encode(page));
+  offer('download',zip.finish());
+  secret=btoa(String.fromCharCode(...raw)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+  offer('save',new Blob([secret],{type:'text/plain'}));
+  $('progress').textContent=included.length+' recordings encrypted. Save both files separately.';
+  $('ready').hidden=false;
+ }catch(e){$('progress').textContent='Unable to build. '+e.message}
+ finally{controls.forEach(c=>c.disabled=false);review()}
+};
+$('host').oninput=resetLink;
+$('restore').onchange=async e=>{
+ resetLink();const f=e.target.files[0];if(!f)return;
+ secret=(await f.text()).trim();$('ready').hidden=true;
+ $('result').textContent=/^[\w-]{43}$/.test(secret)?'Key loaded.':'Invalid key file.';
+};
+$('make').onclick=()=>{
+ resetLink();
+ if(!/^[\w-]{43}$/.test(secret)){$('result').textContent='Build the site or restore its saved key first.';return}
+ try{
+  const u=new URL($('host').value.trim());
+  if(!/^https:\/\/[a-z0-9-]+\.netlify\.app$/.test(u.origin)||u.pathname!=='/'||u.username||u.password)throw Error();
+  $('link').value=u.origin+'/#'+secret;$('link').hidden=false;$('link').select();
+  $('result').textContent='Press Command+C to copy the full private link.';
+ }catch{$('result').textContent='Use the https://…netlify.app address for your PINKY site.'}
+};
+</script></body></html>

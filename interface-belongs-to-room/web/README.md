@@ -1,5 +1,18 @@
 # PINKY web listener
 
+## Private listening with hosted MP3s
+
+Run `python3 make_studio.py /path/outside/repository/PINKY-Artist.html` from this directory. The resulting standalone owner tool runs in a modern desktop browser. It reads selected files locally and requires no Netlify credentials.
+
+1. Select the authorized recordings on PHOTOX. Review every filename and track assignment. Only the selected matches will appear in the player.
+2. Build the site and save the ZIP and private key separately. Each build creates a fresh random key. Keep the key and master files outside the deployment and Git.
+3. Extract the ZIP to a new empty folder and deploy only that folder to Netlify. It contains a public locked page, headers, and encrypted binary files. The player and each recording use AES-GCM with an independent random IV and the asset path as associated data.
+4. Enter the site address in the artist tool. If reopening later, restore the corresponding key file. Test the full link in a private browser window and press Play. Test the plain URL separately. Each selected song downloads in full before playback.
+
+Access follows the link, not a named identity. Guests can copy or forward it. The hosting provider serves the page and must be trusted. A rebuild does not revoke earlier downloads or immutable Netlify deploy URLs. Keep separate, verified backups of the original recordings and project files.
+
+## Visual-only package with visitor-supplied audio
+
 This optional browser edition uses the original album order, titles and baked onsets for a 15 fps canvas rendering of Rings, Strings and Drift. It runs silently unless the visitor chooses matching MP3s on their device. Audio uses browser object URLs. The page makes no audio requests and stores no files. The Godot desktop app and The Room Remembers are separate.
 
 From this directory, with Python 3 and the cryptography package installed, build into a fresh private folder outside the checkout.

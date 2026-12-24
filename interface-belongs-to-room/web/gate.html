@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>PINKY · Private listening</title>
+<style>body{background:#101011;color:#eee;margin:16vh auto;width:min(90%,520px);font:18px/1.6 system-ui}h1{font:bold 48px monospace;letter-spacing:.12em}span{color:#ff68b0}</style></head>
+<body><h1>PINKY<span>.</span></h1><p id="gate">Private listening room. Open the full invitation link to enter.</p>
+<script>
+(async()=>{
+ const secret=location.hash.slice(1);
+ if(!secret)return;
+ history.replaceState(null,'',location.pathname);
+ try{
+  const raw=Uint8Array.from(atob(secret.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+  const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+  const asset='room.bin';
+  const response=await fetch(asset,{credentials:'omit',referrerPolicy:'no-referrer'});
+  if(!response.ok)throw Error();
+  const data=new Uint8Array(await response.arrayBuffer());
+  const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.subarray(0,12),
+   additionalData:new TextEncoder().encode(asset)},key,data.subarray(12));
+  window.roomKey=key;
+  document.open();document.write(new TextDecoder().decode(clear));document.close();
+ }catch{
+  document.getElementById('gate').textContent='Unable to open this invitation. Check your connection and the full link.';
+ }
+})();
+</script></body></html>

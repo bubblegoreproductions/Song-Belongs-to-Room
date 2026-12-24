@@ -24,3 +24,10 @@ export_credentials.cfg
 *.[zZ][iI][pP]
 *.pck
 interface-belongs-to-room/master/
+
+# Private listening packages and owner credentials
+PINKY-Private-Key*.txt
+PINKY-Invite*.html
+PINKY-Artist*.html
+recording-*.bin
+room.bin
