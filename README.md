@@ -10,6 +10,8 @@ Two independent Craft Anything prototypes by Brice Frillici explore how a record
 
 ## PINKY · Interface Belongs to Room, Vol. 1
 
+The [50-track web release](interface-belongs-to-room/web/README.md) includes the original 31 rooms and 19 additional visual analyses. The release builder creates a local listening copy and a separate encrypted Netlify package from privately supplied audio.
+
 The Godot 4.4 project uses GDScript and the Compatibility renderer. [main.gd](interface-belongs-to-room/scripts/main.gd) connects the transport, track list, scrolling credits, liner drawer and visualizer. The seek bar, time display and shader share a playback clock. Rings, strings and drift redraw at 15 frames per second from the same song position, including after a seek. The bitmap font, 16 greys, dithering and pixel layout are part of the work.
 
 - [baked.txt](interface-belongs-to-room/assets/tracks/baked.txt) indexes 31 tracks. Each matching `.tres` stores a 60 Hz envelope, four frequency bands, onsets and decay estimates. [tracks.txt](interface-belongs-to-room/assets/text/tracks.txt) provides ordering and credits. Preserve the retired tracks and single-room resource too.

@@ -24,6 +24,9 @@ for slug in tracks.sections():
     songs.append(dict(slug=slug, title=s['title'], file=Path(s['file']).stem, writer=s['songwriter'],
                       duration=float(fields['duration']), events=list(zip(*arrays))))
 assert len(songs) == len(active) > 0
+songs.extend(json.loads((HERE / 'additional-rooms.json').read_text()))
+songs.sort(key=lambda s: s['slug'])
+assert len({song['slug'] for song in songs}) == len(songs)
 payload = json.dumps(songs, separators=(',', ':')).replace('<', r'\u003c')
 page = (HERE / 'listener.html').read_text().replace('/*ROOM_DATA*/[]', payload)
 Path(sys.argv[1]).write_text(page)

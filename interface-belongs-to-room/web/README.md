@@ -1,5 +1,16 @@
 # PINKY web listener
 
+## 50-track release
+
+The web catalog combines 31 original rooms with 19 sets of onset and decay data in `additional-rooms.json`, ordered by slug. The desktop catalog remains unchanged. The earlier Air That I Breathe upload was used for its closer duration match. No recordings or live keys are tracked.
+
+Run `python3 release.py /path/to/audio /path/to/new-output` using Python 3 and the cryptography package. Supply one MP3 per track named by its slug, as in the audio folder of the offline copy. Each build uses a fresh key. Keep the matching invitation file private.
+
+- **PINKY-Netlify-50.zip** is the only deployment archive. Extract it into a clean folder and upload that folder to Netlify. The site serves encrypted content behind a public landing page.
+- **PINKY-Invite-50.html** contains the key. Open it locally and enter the Netlify address to generate a listening link. Anyone with that complete link can listen, copy or share it.
+- **PINKY-Listen-50.zip** is an unencrypted local copy. Unzip and open PINKY.html beside the audio directory.
+- **PINKY-Preview.html** embeds one full recording for local testing. Keep it off public hosts.
+
 ## Private listening with hosted MP3s
 
 Run `python3 make_studio.py /path/outside/repository/PINKY-Artist.html` from this directory. The resulting standalone owner tool runs in a modern desktop browser. It reads selected files locally and requires no Netlify credentials.
@@ -13,7 +24,7 @@ Access follows the link, not a named identity. Guests can copy or forward it. Th
 
 ## Visual-only package with visitor-supplied audio
 
-This optional browser edition uses the original album order, titles and baked onsets for a 15 fps canvas rendering of Rings, Strings and Drift. It runs silently unless the visitor chooses matching MP3s on their device. Audio uses browser object URLs. The page makes no audio requests and stores no files. The Godot desktop app and The Room Remembers are separate.
+This optional browser edition uses the combined album titles and baked onsets for a 15 fps canvas rendering of Rings, Strings and Drift. It runs silently unless the visitor chooses matching MP3s on their device. Audio uses browser object URLs. The page makes no audio requests and stores no files. The Godot desktop app and The Room Remembers are separate.
 
 From this directory, with Python 3 and the cryptography package installed, build into a fresh private folder outside the checkout.
 

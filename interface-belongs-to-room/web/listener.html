@@ -168,7 +168,7 @@ function select(j,run){
  playing=false;position=0;index=j;frame=-1;message='';
  const r=rooms[j];
  $('count').textContent='Track '+pad(j+1)+' / '+rooms.length;
- $('title').textContent=r.title;$('writer').textContent='Written by '+r.writer;
+ $('title').textContent=r.title;$('writer').textContent=r.writer?'Written by '+r.writer:'Performed by Brice Frillici';
  $('seek').max=r.duration;
  rows.forEach((b,i)=>{b.setAttribute('aria-current',i===j);b.children[2].textContent=local.has(i)?'MP3':''});
  if(local.has(j)){

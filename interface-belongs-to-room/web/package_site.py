@@ -57,7 +57,7 @@ owner = style + r"""
 <p id="msg" role="status"></p>
 <textarea id="link" readonly hidden aria-label="Invitation URL"></textarea>
 <button id="copy" hidden>Copy link</button>
-<p>Anyone with the full link can enter and forward it. Refreshing locks the page again. Visitors can explore all 31 tracks visually and open matching local MP3s. No recordings are included.</p>
+<p>Anyone with the full link can enter and forward it. Refreshing locks the page again. Visitors can explore all 50 tracks visually and open matching local MP3s. No recordings are included.</p>
 <script>
 const link=document.querySelector('#link'),msg=document.querySelector('#msg'),copy=document.querySelector('#copy');
 document.querySelector('#make').onclick=()=>{
