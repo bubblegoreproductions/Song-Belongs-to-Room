@@ -2,7 +2,7 @@
 audio = new Audio();
 audio.preload = 'none';
 audio.volume = Number($('vol').value)**2;
-let state = 'Ready', attempt = 0;
+let state = 'Ready', attempt = 0, pathIndex = 0;
 function status(){
  $('state').textContent=state;
  $('notice').textContent=message || (playing?'Select a track or switch visual modes.':'Press Play or choose a song.');
@@ -16,12 +16,25 @@ function pause(){
  status();
 }
 function failed(){
+ const paths=rooms[index].paths;
+ if(paths && pathIndex+1<paths.length && playing){
+  ++attempt;
+  audio.src=encodeURIComponent(paths[++pathIndex]);
+  play();
+  return;
+ }
+
  ++attempt;playing=false;state='Unavailable';
- message='Could not load this song. Press Play to retry or choose another track.';
+ message=paths?'Could not open '+paths[0]+'. Check that it is beside index.html.':'Could not load this song. Press Play to retry or choose another track.';
  status();
 }
 function play(){
- if(audio.error)audio.load();
+ if(audio.error){
+  if(rooms[index].paths){
+   pathIndex=0;
+   audio.src=encodeURIComponent(rooms[index].paths[0]);
+  }else audio.load();
+ }
  const token=++attempt;
  playing=true;state='Loading';message='';status();
  audio.play().catch(error=>{
@@ -38,7 +51,8 @@ function select(j,run){
  $('title').textContent=r.title;$('writer').textContent=r.writer?'Written by '+r.writer:'';
  $('seek').max=r.duration;
  rows.forEach((b,i)=>b.setAttribute('aria-current',i===j));
- audio.src='audio/'+r.slug+'.mp3';
+ pathIndex=0;
+ audio.src=r.paths?encodeURIComponent(r.paths[0]):'audio/'+r.slug+'.mp3';
  if(run)play();else status();
 }
 audio.onloadedmetadata=()=>{if(Number.isFinite(audio.duration))$('seek').max=audio.duration};
