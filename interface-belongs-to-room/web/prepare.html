@@ -1,0 +1,82 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>PINKY · Prepare public album</title>
+<style>
+body{background:#101011;color:#eee;font:17px/1.55 system-ui;margin:7vh auto;width:min(92%,640px)}
+h1{font:bold 46px monospace;letter-spacing:.12em;margin:0}b,a{color:#ff68b0}
+label{display:block;margin:22px 0}input,button{display:block;box-sizing:border-box;padding:14px;margin-top:8px;background:#222;color:white;border:1px solid #666;width:100%;font:15px monospace}
+button{background:#ff68b0;border:none;color:#111;font-weight:bold;cursor:pointer}button:disabled{opacity:.5}
+</style>
+<h1>PINKY<b>.</b></h1><h2>Prepare the public player</h2>
+<p>This works locally on your computer. It uploads nothing. Unzip the earlier album or download a copy of the old Netlify deployment and unzip it.</p>
+<label>1. Choose the folder containing the 50 MP3s or encrypted .bin files.
+<input id="album" type="file" webkitdirectory multiple></label>
+<label>2. For encrypted files only, select the matching PINKY-Invite-50.html.
+<input id="invite" type="file" accept=".html"></label>
+<p>The resulting ZIP contains the player and 50 unencrypted MP3s. Anyone who can access the published player can save the songs. Keep this tool and your invitation private.</p>
+<button id="make">Build public ZIP locally</button>
+<p role="status" id="status"></p><a id="save" hidden download="PINKY-Public.zip">Save PINKY-Public.zip</a>
+<script>
+const $=id=>document.getElementById(id),enc=new TextEncoder(),dec=new TextDecoder();
+const page=Uint8Array.from(atob('@@PLAYER@@'),c=>c.charCodeAt(0));
+const rooms=JSON.parse(dec.decode(page).split('const rooms=')[1].split(';\nconst $=')[0]);
+/*ARCHIVE*/
+function reset(){
+ if($('save').href)URL.revokeObjectURL($('save').href);
+ $('save').hidden=true;$('status').textContent='';
+}
+$('album').onchange=$('invite').onchange=reset;
+const normal=s=>s.toLowerCase().replace(/^\s*\d+[ ._-]+/,'').replace(/[^a-z0-9]/g,'');
+async function recordings(files){
+ const bins=files.filter(f=>/^recording-\d+\.bin$/.test(f.name));
+ if(!bins.length){
+  const mp3s=files.filter(f=>/\.mp3$/i.test(f.name)&&!f.name.startsWith('.'));
+  const matched=rooms.map(r=>{
+   const found=mp3s.filter(f=>[r.slug,r.file,r.title].some(s=>s&&normal(s)===normal(f.name.slice(0,-4))));
+   if(found.length!==1||!found[0].size)throw Error('Expected one MP3 for '+r.title+'. Found '+found.length+'. Check the folder and filenames.');
+   return found[0];
+  });
+  if(new Set(matched).size!==rooms.length)throw Error('Ambiguous MP3 names. Use the offline album folder.');
+  return async i=>new Uint8Array(await matched[i].arrayBuffer());
+ }
+ const invite=$('invite').files[0];
+ if(!invite)throw Error('Choose the matching invitation file on this device.');
+ const match=(await invite.text()).match(/url\.origin\+'\/#([A-Za-z0-9_-]{43})'/);
+ if(!match)throw Error('Expected the original PINKY-Invite-50.html.');
+ const raw=Uint8Array.from(atob(match[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+ const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+ async function read(name){
+  const found=files.filter(f=>f.name===name);
+  if(found.length!==1)throw Error('Expected exactly one '+name+'. Found '+found.length+'.');
+  const data=new Uint8Array(await found[0].arrayBuffer());
+  try{
+   return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:data.subarray(0,12),additionalData:enc.encode(name)},key,data.subarray(12)));
+  }catch{throw Error('Could not open '+name+'. Check that the invitation and folder are from the same build.')}
+ }
+ const catalog=JSON.parse(dec.decode(await read('room.bin')).split('const rooms=')[1].split(';\nconst $=')[0]);
+ if(catalog.length!==rooms.length||rooms.some((r,i)=>catalog[i].slug!==r.slug||catalog[i].asset!=='recording-'+i+'.bin'))
+  throw Error('The album order does not match this edition.');
+ return i=>read(catalog[i].asset);
+}
+$('make').onclick=async()=>{
+ reset();
+ const controls=document.querySelectorAll('input,button');
+ controls.forEach(el=>el.disabled=true);
+ try{
+  const files=[...$('album').files].filter(f=>!f.webkitRelativePath.includes('__MACOSX/'));
+  if(!files.length)throw Error('Choose an unzipped album folder first.');
+  if(files.reduce((s,f)=>s+f.size,0)>4000000000)throw Error('Select just the album folder, under 4 GB.');
+  const read=await recordings(files),zip=archive();
+  zip.add('index.html',page);
+  for(const [i,r] of rooms.entries()){
+   $('status').textContent='Preparing '+(i+1)+' of '+rooms.length+' · '+r.title;
+   const bytes=await read(i);
+   if(!bytes.length)throw Error('Empty recording for '+r.title);
+   zip.add('audio/'+r.slug+'.mp3',bytes);
+  }
+  $('save').href=URL.createObjectURL(zip.finish());$('save').hidden=false;
+  $('status').textContent='50 recordings packaged. Unzip and open index.html to listen before publishing.';
+ }catch(e){$('status').textContent=e.message}
+ finally{controls.forEach(el=>el.disabled=false)}
+};
+</script></html>

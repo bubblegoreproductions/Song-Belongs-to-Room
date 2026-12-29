@@ -1,0 +1,18 @@
+.actions{display:flex;align-items:center;gap:12px;margin:14px 0;flex-wrap:wrap}
+#notice{flex:1;margin:0;min-width:135px}
+#address{width:100%}
+#share{font-size:11px;background:transparent;color:var(--pink);border-color:#5c414f}
+#list{max-height:46vh;overflow:auto}
+.info,.display>*{min-width:0}
+.options button{padding:0 3px}
+.row span,h2,.by{overflow-wrap:anywhere}
+@media(max-width:410px){
+  .tag{font-size:9px;letter-spacing:0}
+  h1 svg{width:110px}
+  .transport{gap:4px}
+  #vol{flex:1;min-width:42px}
+  #mute{font-size:10px;padding:0 2px}
+  #play{width:42px}
+  .actions{gap:6px}
+  #share{padding:0 6px;font-size:10px}
+}
