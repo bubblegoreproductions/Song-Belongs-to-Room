@@ -57,6 +57,36 @@ def test_prepare():
                 assert z.namelist()==['index.html',*names]
                 assert z.read('index.html')==player.encode()
                 assert all(z.read(name)==name.encode() for name in names)
+        # 52 entries, 50 MP3s, one genuinely different song.
+        import json
+        other=root/'PHOTOX'
+        other.mkdir()
+        for name in names:
+            if name!='audio/if.mp3':
+                (other/Path(name).name).write_bytes(name.encode())
+        for name in ['notes.txt','.DS_Store']:
+            (other/name).write_bytes(b'ignore')
+        sample=subprocess.check_output(['ffmpeg','-v','error','-f','lavfi','-i',
+            'anoisesrc=duration=2','-f','mp3','-'])
+        (other/'Neverending Spy.mp3').write_bytes(sample)
+        tab.set_input_files('#album',other)
+        tab.get_by_text('49 of 50 matched',exact=False).wait_for()
+        tab.click('#replace button')
+        tab.get_by_text('50 of 50 matched',exact=False).wait_for()
+        tab.click('#make')
+        tab.wait_for_selector('#make:enabled')
+        assert tab.is_visible('#save'),tab.inner_text('#status')
+        with tab.expect_download() as download:
+            tab.click('#save')
+        with zipfile.ZipFile(download.value.path()) as z:
+            assert len(z.namelist())==51 and 'audio/if.mp3' not in z.namelist()
+            assert z.read('audio/neverending-spy.mp3')==sample
+            assert all(z.read(n)==n.encode() for n in names if n!='audio/if.mp3')
+            html=z.read('index.html').decode()
+            data=json.JSONDecoder().raw_decode(html.split('const rooms=')[1])[0]
+            song=next(t for t in data if t['title']=='Neverending Spy')
+            assert 1.9<song['duration']<2.2 and song['events'] and not song['writer']
+            assert len(data)==50 and all(t['slug']!='if' for t in data)
         browser.close()
 
 

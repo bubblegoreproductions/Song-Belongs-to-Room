@@ -35,7 +35,7 @@ function select(j,run){
  ++attempt;audio.pause();index=j;frame=-1;playing=false;state='Ready';message='';
  const r=rooms[j];
  $('count').textContent='Track '+pad(j+1)+' / '+rooms.length;
- $('title').textContent=r.title;$('writer').textContent='Written by '+r.writer;
+ $('title').textContent=r.title;$('writer').textContent=r.writer?'Written by '+r.writer:'';
  $('seek').max=r.duration;
  rows.forEach((b,i)=>b.setAttribute('aria-current',i===j));
  audio.src='audio/'+r.slug+'.mp3';

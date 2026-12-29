@@ -15,7 +15,7 @@ button{background:#ff68b0;border:none;color:#111;font-weight:bold;cursor:pointer
 <input id="album" type="file" webkitdirectory multiple></label>
 <section id="review" hidden>
 <h3 id="summary" role="status"></h3>
-<div id="fix"></div>
+<div id="replace"></div><div id="fix"></div>
 <p id="remaining"></p>
 <p id="now"></p><audio hidden id="preview" controls></audio>
 <details><summary>Review automatic matches</summary><div id="all"></div></details>
@@ -44,13 +44,76 @@ function stopPreview(){
  $('now').textContent='';
  if(previewURL)URL.revokeObjectURL(previewURL);
 }
+// Derive a simple onset envelope for a new recording, entirely on this device.
+async function analyze(file){
+ const context=new OfflineAudioContext(1,1,22050);
+ const audio=await context.decodeAudioData(await file.arrayBuffer());
+ const samples=audio.getChannelData(0),step=Math.round(audio.sampleRate/30);
+ let baseline=0,last=-1;
+ const events=[];
+ for(let i=0;i<samples.length;i+=step){
+  let power=0,crossings=0;
+  for(let j=i;j<Math.min(i+step,samples.length);j++){
+   power+=samples[j]**2;
+   if(j&&samples[j]*samples[j-1]<0)crossings++;
+  }
+  const rms=Math.sqrt(power/step),time=i/audio.sampleRate;
+  if(rms>.001&&time-last>.10&&(rms>baseline*1.16||time-last>.5)){
+   const band=[20,55,125].filter(n=>crossings>n).length;
+   events.push([+time.toFixed(3),Math.min(1,Math.sqrt(rms)*1.6),band,.45-band*.08]);
+   last=time;
+  }
+  baseline=.8*baseline+.2*rms;
+ }
+ return {duration:audio.duration,events};
+}
+let replacement=null;
+function offerReplacement(left){
+ const slot=$('replace');
+ slot.replaceChildren();
+ const missing=tracks.filter(t=>!t.file);
+ if(missing.length!==1||left.length!==1)return;
+ const track=missing[0],i=tracks.indexOf(track),file=left[0];
+ const title=file.name.slice(0,-4).trim();
+ const button=document.createElement('button');
+ button.style.width='100%';
+ button.textContent='Use “'+title+'” instead of “'+rooms[i].title+'”';
+ button.onclick=()=>{
+  track.file=file;
+  replacement={i,file,title};
+  check();
+ };
+ slot.append(button);
+}
+async function edition(){
+ if(!replacement)return {page,catalog:rooms};
+ const {i,file,title}=replacement;
+ $('status').textContent='Reading timing from '+title+'…';
+ let timing;
+ try{timing=await analyze(file)}
+ catch{throw Error('Could not decode '+file.name+'. Check the recording or choose another MP3.')}
+ const slug=title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'new-track';
+ const catalog=rooms.slice();
+ catalog[i]={slug:rooms.some(r=>r.slug===slug)?'replacement-'+i+'-'+slug:slug,
+             file:title,title,writer:'',...timing};
+ const replacementSlug=catalog[i].slug;
+ catalog.sort((a,b)=>a.slug.localeCompare(b.slug));
+ const text=dec.decode(page),a=text.indexOf('const rooms=')+'const rooms='.length;
+ const html=text.slice(0,a)+JSON.stringify(catalog).replaceAll('<','\\u003c')+text.slice(text.indexOf(';\nconst $=',a));
+ return {page:enc.encode(html),replacementSlug};
+}
+
 function check(){
  reset();stopPreview();
  const used=new Set(tracks.filter(t=>t.file).map(t=>t.file));
  const left=pool.filter(f=>!used.has(f));
  $('summary').textContent=used.size+' of '+rooms.length+' matched · '+pool.length+' MP3s found';
  $('remaining').textContent=left.length?'Unused files · '+left.map(f=>f.name).join(' · '):'';
- for(const t of tracks){
+ if(replacement&&tracks[replacement.i]?.file!==replacement.file)replacement=null;
+ offerReplacement(left);
+ for(const [i,t] of tracks.entries()){
+  const r=rooms[i];
+  t.row.firstChild.textContent=replacement?.i===i?replacement.title+' · New recording':r.title+' · '+Math.floor(r.duration/60)+':'+String(Math.floor(r.duration%60)).padStart(2,'0');
   const menu=t.menu;
   menu.replaceChildren(new Option('Choose a recording…',''));
   for(const f of pool){
@@ -79,7 +142,7 @@ function review(previous=[]){
   listen.textContent='Listen';
   listen.onclick=()=>{
    stopPreview();
-   $('now').textContent=r.title+' — '+t.file.name;
+   $('now').textContent=t.file.name;
    $('preview').hidden=false;
    $('preview').src=previewURL=URL.createObjectURL(t.file);
    $('preview').play().catch(()=>{$('now').textContent='Preview unavailable. Check this MP3.'});
@@ -92,7 +155,7 @@ function review(previous=[]){
 }
 const songsOnly=files=>[...files].filter(f=>f.size&&/\.mp3$/i.test(f.name)&&!f.name.startsWith('.')&&!f.webkitRelativePath.includes('__MACOSX/'));
 $('album').onchange=()=>{
- reset();stopPreview();
+ reset();stopPreview();replacement=null;tracks=[];
  const files=[...$('album').files];
  pool=songsOnly(files);
  const encrypted=!pool.length&&files.some(f=>/^recording-\d+\.bin$/.test(f.name));
@@ -147,12 +210,14 @@ $('make').onclick=async()=>{
   if(!files.length)throw Error('Choose an unzipped album folder first.');
   if(!pool.length&&files.reduce((s,f)=>s+f.size,0)>4000000000)throw Error('Select just the album folder, under 4 GB.');
   const read=await recordings(files),zip=archive();
-  zip.add('index.html',page);
+  const output=await edition();
+  zip.add('index.html',output.page);
   for(const [i,r] of rooms.entries()){
    $('status').textContent='Preparing '+(i+1)+' of '+rooms.length+' · '+r.title;
    const bytes=await read(i);
    if(!bytes.length)throw Error('Empty recording for '+r.title);
-   zip.add('audio/'+r.slug+'.mp3',bytes);
+   const slug=replacement?.i===i?output.replacementSlug:r.slug;
+   zip.add('audio/'+slug+'.mp3',bytes);
   }
   $('save').href=URL.createObjectURL(zip.finish());$('save').hidden=false;
   $('status').textContent='50 recordings packaged. Unzip and open index.html to listen before publishing.';
