@@ -1,17 +1,28 @@
 <!doctype html><html lang="en"><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
 <title>PINKY · Prepare public album</title>
 <style>
 body{background:#101011;color:#eee;font:17px/1.55 system-ui;margin:7vh auto;width:min(92%,640px)}
 h1{font:bold 46px monospace;letter-spacing:.12em;margin:0}b,a{color:#ff68b0}
 label{display:block;margin:22px 0}input,button{display:block;box-sizing:border-box;padding:14px;margin-top:8px;background:#222;color:white;border:1px solid #666;width:100%;font:15px monospace}
 button{background:#ff68b0;border:none;color:#111;font-weight:bold;cursor:pointer}button:disabled{opacity:.5}
+[hidden]{display:none!important}select{color:white;background:#222;border:1px solid #888;padding:10px;width:78%;margin-top:6px}#review button{display:inline;width:20%;padding:10px 0;margin-left:2%}
+#review div div{padding:10px 0;border-top:1px solid #555}#summary,.missing{color:#ff82bb}summary{cursor:pointer}#review{overflow-wrap:anywhere}audio{width:100%}
 </style>
 <h1>PINKY<b>.</b></h1><h2>Prepare the public player</h2>
-<p>This works locally on your computer. It uploads nothing. Unzip the earlier album or download a copy of the old Netlify deployment and unzip it.</p>
-<label>1. Choose the folder containing the 50 MP3s or encrypted .bin files.
+<p>This works locally on your computer. It uploads nothing. Select your MP3 folder once. Review any unmatched tracks below. Your original files stay unchanged.</p>
+<label>Choose your MP3 folder on PHOTOX.
 <input id="album" type="file" webkitdirectory multiple></label>
-<label>2. For encrypted files only, select the matching PINKY-Invite-50.html.
+<section id="review" hidden>
+<h3 id="summary" role="status"></h3>
+<div id="fix"></div>
+<p id="remaining"></p>
+<p id="now"></p><audio hidden id="preview" controls></audio>
+<details><summary>Review automatic matches</summary><div id="all"></div></details>
+<label>Add missing MP3s from another folder (optional)
+<input id="extra" type="file" multiple accept=".mp3,audio/mpeg"></label>
+</section>
+<label id="key" hidden>For encrypted files only, select the matching PINKY-Invite-50.html.
 <input id="invite" type="file" accept=".html"></label>
 <p>The resulting ZIP contains the player and 50 unencrypted MP3s. Anyone who can access the published player can save the songs. Keep this tool and your invitation private.</p>
 <button id="make">Build public ZIP locally</button>
@@ -25,18 +36,87 @@ function reset(){
  if($('save').href)URL.revokeObjectURL($('save').href);
  $('save').hidden=true;$('status').textContent='';
 }
-$('album').onchange=$('invite').onchange=reset;
+let tracks=[], pool=[], previewURL;
+function stopPreview(){
+ $('preview').pause();
+ $('preview').removeAttribute('src');
+ $('preview').hidden=true;
+ $('now').textContent='';
+ if(previewURL)URL.revokeObjectURL(previewURL);
+}
+function check(){
+ reset();stopPreview();
+ const used=new Set(tracks.filter(t=>t.file).map(t=>t.file));
+ const left=pool.filter(f=>!used.has(f));
+ $('summary').textContent=used.size+' of '+rooms.length+' matched · '+pool.length+' MP3s found';
+ $('remaining').textContent=left.length?'Unused files · '+left.map(f=>f.name).join(' · '):'';
+ for(const t of tracks){
+  const menu=t.menu;
+  menu.replaceChildren(new Option('Choose a recording…',''));
+  for(const f of pool){
+   if(f!==t.file && used.has(f))continue;
+   menu.add(new Option(f.webkitRelativePath||f.name,String(pool.indexOf(f))));
+  }
+  menu.value=t.file?String(pool.indexOf(t.file)):'';
+  t.row.classList.toggle('missing',!t.file);
+  t.listen.disabled=!t.file;
+ }
+ $('make').disabled=used.size!==rooms.length;
+}
+function review(previous=[]){
+ $('fix').replaceChildren();$('all').replaceChildren();
+ const taken=new Set(previous.filter(Boolean));
+ tracks=rooms.map((r,i)=>{
+  const found=pool.filter(f=>!taken.has(f)&&[r.slug,r.file,r.title].some(s=>s&&normal(s)===normal(f.name.slice(0,-4))));
+  const file=previous[i]||(found.length===1?found[0]:null);
+  if(file)taken.add(file);
+  const row=document.createElement('div'),menu=document.createElement('select'),listen=document.createElement('button');
+  const t={row,menu,file,listen};
+  row.textContent=r.title+' · '+Math.floor(r.duration/60)+':'+String(Math.floor(r.duration%60)).padStart(2,'0');
+  menu.setAttribute('aria-label',r.title);
+  menu.id='song-'+r.slug;
+  menu.onchange=()=>{t.file=menu.value===''?null:pool[Number(menu.value)];check()};
+  listen.textContent='Listen';
+  listen.onclick=()=>{
+   stopPreview();
+   $('now').textContent=r.title+' — '+t.file.name;
+   $('preview').hidden=false;
+   $('preview').src=previewURL=URL.createObjectURL(t.file);
+   $('preview').play().catch(()=>{$('now').textContent='Preview unavailable. Check this MP3.'});
+  };
+  row.append(menu,listen);
+  $(file?'all':'fix').append(row);
+  return t;
+ });
+ check();
+}
+const songsOnly=files=>[...files].filter(f=>f.size&&/\.mp3$/i.test(f.name)&&!f.name.startsWith('.')&&!f.webkitRelativePath.includes('__MACOSX/'));
+$('album').onchange=()=>{
+ reset();stopPreview();
+ const files=[...$('album').files];
+ pool=songsOnly(files);
+ const encrypted=!pool.length&&files.some(f=>/^recording-\d+\.bin$/.test(f.name));
+ $('key').hidden=!encrypted;
+ $('review').hidden=encrypted||!files.length;
+ $('make').disabled=false;
+ if(!$('review').hidden)review();
+};
+$('extra').onchange=e=>{
+ for(const f of songsOnly(e.target.files)){
+  if(!pool.some(g=>g.name===f.name&&g.size===f.size&&g.lastModified===f.lastModified))pool.push(f);
+ }
+ e.target.value='';
+ review(tracks.map(t=>t.file));
+};
+$('invite').onchange=reset;
+
 const normal=s=>s.toLowerCase().replace(/^\s*\d+[ ._-]+/,'').replace(/[^a-z0-9]/g,'');
 async function recordings(files){
  const bins=files.filter(f=>/^recording-\d+\.bin$/.test(f.name));
- if(!bins.length){
-  const mp3s=files.filter(f=>/\.mp3$/i.test(f.name)&&!f.name.startsWith('.'));
-  const matched=rooms.map(r=>{
-   const found=mp3s.filter(f=>[r.slug,r.file,r.title].some(s=>s&&normal(s)===normal(f.name.slice(0,-4))));
-   if(found.length!==1||!found[0].size)throw Error('Expected one MP3 for '+r.title+'. Found '+found.length+'. Check the folder and filenames.');
-   return found[0];
-  });
-  if(new Set(matched).size!==rooms.length)throw Error('Ambiguous MP3 names. Use the offline album folder.');
+ if(pool.length||!bins.length){
+  const matched=tracks.map(t=>t.file);
+  if(matched.includes(null)||new Set(matched).size!==rooms.length)throw Error('Choose one different recording for each song.');
+  if(matched.reduce((n,f)=>n+f.size,0)>4000000000)throw Error('Album exceeds the 4 GB ZIP limit.');
   return async i=>new Uint8Array(await matched[i].arrayBuffer());
  }
  const invite=$('invite').files[0];
@@ -60,12 +140,12 @@ async function recordings(files){
 }
 $('make').onclick=async()=>{
  reset();
- const controls=document.querySelectorAll('input,button');
+ const controls=document.querySelectorAll('input,button,select');
  controls.forEach(el=>el.disabled=true);
  try{
   const files=[...$('album').files].filter(f=>!f.webkitRelativePath.includes('__MACOSX/'));
   if(!files.length)throw Error('Choose an unzipped album folder first.');
-  if(files.reduce((s,f)=>s+f.size,0)>4000000000)throw Error('Select just the album folder, under 4 GB.');
+  if(!pool.length&&files.reduce((s,f)=>s+f.size,0)>4000000000)throw Error('Select just the album folder, under 4 GB.');
   const read=await recordings(files),zip=archive();
   zip.add('index.html',page);
   for(const [i,r] of rooms.entries()){

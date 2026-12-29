@@ -32,8 +32,18 @@ def test_prepare():
         tab.goto('https://localhost/')
         tab.click('#make')
         assert 'Choose' in tab.inner_text('#status')
-        for source in (encrypted,audio):
+        for source, mismatch in [(encrypted,False),(audio,False),(audio,True)]:
+            if mismatch:
+                (audio/'if.mp3').rename(audio/'IF alternate mix.mp3')
+                (audio/'unrelated.mp3').write_bytes(b'extra')
+                (audio/'notes.txt').write_bytes(b'notes')
             tab.set_input_files('#album',source)
+            if mismatch:
+                tab.get_by_text('49 of 50 matched',exact=False).wait_for()
+                assert tab.is_disabled('#make')
+                assert tab.locator('#song-if option').count()==3
+                tab.select_option('#song-if',label='audio/IF alternate mix.mp3')
+                assert tab.is_enabled('#make')
             if source==encrypted:
                 tab.click('#make')
                 tab.wait_for_selector("#make:enabled")
