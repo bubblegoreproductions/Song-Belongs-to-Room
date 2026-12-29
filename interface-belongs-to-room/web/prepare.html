@@ -24,8 +24,10 @@ button{background:#ff68b0;border:none;color:#111;font-weight:bold;cursor:pointer
 </section>
 <label id="key" hidden>For encrypted files only, select the matching PINKY-Invite-50.html.
 <input id="invite" type="file" accept=".html"></label>
-<p>The resulting ZIP contains the player and only the matched MP3s, unencrypted. Anyone who can access the published player can save the songs. Keep this tool and your invitation private.</p>
-<p id="skips"></p><button id="make">Build public ZIP locally</button>
+<p>The export contains the player and only the matched MP3s, unencrypted. Anyone who can access the published player can save the songs. Keep this tool and your invitation private.</p>
+<p id="skips"></p><p id="hint">Choose a new, empty folder named PINKY-Public on your Desktop. Allow Chrome to save files in that folder.</p>
+<button id="folder" disabled>Save to folder</button>
+<button id="make" style="background:#333;color:white">Build public ZIP locally</button>
 <p role="status" id="status"></p><a id="save" hidden download="PINKY-Public.zip">Save PINKY-Public.zip</a>
 <script>
 const $=id=>document.getElementById(id),enc=new TextEncoder(),dec=new TextDecoder();
@@ -128,7 +130,8 @@ function check(){
   t.row.classList.toggle('missing',!t.file);
   t.listen.disabled=!t.file;
  }
- $('make').disabled=!used.size;
+ $('folder').disabled=$('make').disabled=!used.size;
+ $('folder').textContent='Save to folder · '+used.size+' tracks';
  $('make').textContent=used.size?'Build & download ZIP · '+used.size+' tracks':'Choose at least one recording';
  $('skips').textContent=used.size&&used.size<rooms.length?'Skipping '+rooms.filter((r,i)=>!tracks[i].file).map(r=>r.title).join(' · '):'';
 }
@@ -167,6 +170,7 @@ $('album').onchange=()=>{
  const encrypted=!pool.length&&files.some(f=>/^recording-\d+\.bin$/.test(f.name));
  $('key').hidden=!encrypted;
  $('review').hidden=encrypted||!files.length;
+ $('folder').disabled=false;
  $('make').disabled=false;
  $('make').textContent='Build & download ZIP';
  $('skips').textContent='';
@@ -210,7 +214,28 @@ async function recordings(files){
   throw Error('The album order does not match this edition.');
  return i=>read(catalog[i].asset);
 }
-$('make').onclick=async()=>{
+async function saveNew(dir,name,bytes){
+ for await(const entry of dir.keys()){
+  if(entry.toLowerCase()===name.toLowerCase())throw Error('File already exists. Choose a new empty folder.');
+ }
+ const handle=await dir.getFileHandle(name,{create:true});
+ const stream=await handle.createWritable();
+ try{
+  await stream.write(bytes);
+  await stream.close();
+ }catch(error){
+  await stream.abort().catch(()=>{});
+  throw error;
+ }
+ if((await handle.getFile()).size!==bytes.byteLength)throw Error('Incomplete write for '+name);
+}
+if(!window.showDirectoryPicker||window.self!==window.top){
+ $('hint').textContent='Download this HTML file and open it directly in desktop Chrome for folder saving. The preview may block downloads.';
+}
+$('folder').onclick=()=>build(true);
+$('make').onclick=()=>build(false);
+async function build(direct){
+
  reset();
  const controls=document.querySelectorAll('input,button,select');
  controls.forEach(el=>el.disabled=true);
@@ -218,22 +243,39 @@ $('make').onclick=async()=>{
   const files=[...$('album').files].filter(f=>!f.webkitRelativePath.includes('__MACOSX/'));
   if(!files.length)throw Error('Choose an unzipped album folder first.');
   if(!pool.length&&files.reduce((s,f)=>s+f.size,0)>4000000000)throw Error('Select just the album folder, under 4 GB.');
-  const read=await recordings(files),zip=archive();
+  let destination,audioDir;
+  if(direct){
+   if(!window.showDirectoryPicker||window.self!==window.top)throw Error('Open the downloaded HTML file directly in desktop Chrome to save a folder.');
+   destination=await window.showDirectoryPicker({startIn:'desktop',mode:'readwrite'});
+   for await(const name of destination.keys()){
+    if(name!=='.DS_Store')throw Error('This folder is not empty. Create a new folder on your Desktop and select it.');
+   }
+  }
+  const read=await recordings(files),zip=direct?null:archive();
   const indices=rooms.map((_,i)=>i).filter(i=>!pool.length||tracks[i].file);
   const output=await edition(indices);
-  zip.add('index.html',output.page);
+  if(direct)audioDir=await destination.getDirectoryHandle('audio',{create:true});
+  else zip.add('index.html',output.page);
   for(const [k,i] of indices.entries()){
    const r=rooms[i];
    $('status').textContent='Preparing '+(k+1)+' of '+indices.length+' · '+r.title;
    const bytes=await read(i);
    if(!bytes.length)throw Error('Empty recording for '+r.title);
    const slug=replacement?.i===i?output.replacementSlug:r.slug;
-   zip.add('audio/'+slug+'.mp3',bytes);
+   if(direct)await saveNew(audioDir,slug+'.mp3',bytes);
+   else zip.add('audio/'+slug+'.mp3',bytes);
+  }
+  if(direct){
+   await saveNew(destination,'index.html',output.page);
+   $('status').textContent='Saved '+indices.length+' tracks and index.html in “'+destination.name+'”. Open index.html in Finder to test playback.';
+   return;
   }
   $('save').href=URL.createObjectURL(zip.finish());$('save').hidden=false;
   $('status').textContent=indices.length+' recordings packaged. If the download does not start, use the save link below.';
   $('save').click();
- }catch(e){$('status').textContent=e.message}
+ }catch(e){
+  $('status').textContent=e.name==='AbortError'?'Save canceled. Your matches are still here.':e.message;
+ }
  finally{controls.forEach(el=>el.disabled=false);tracks.forEach(t=>t.listen.disabled=!t.file)}
 };
 </script></html>

@@ -98,6 +98,23 @@ def test_prepare():
         tab.set_input_files('#album',partial)
         tab.get_by_text('47 of 50 matched',exact=False).wait_for()
         assert '47 tracks' in tab.inner_text('#make')
+        # Exercise real browser file writes with a private test directory in place of the OS picker.
+        tab.evaluate('''async () => {
+          const root=await navigator.storage.getDirectory();
+          window.showDirectoryPicker=()=>root.getDirectoryHandle('PINKY-Public',{create:true});
+        }''')
+        tab.click('#folder')
+        tab.get_by_text('Saved 47 tracks',exact=False).wait_for()
+        result=tab.evaluate('''async () => {
+          const dir=await window.showDirectoryPicker();
+          const audio=await dir.getDirectoryHandle('audio');
+          const names=[];
+          for await(const f of audio.values()) names.push(['audio/'+f.name,(await f.getFile()).size]);
+          return [names,(await (await dir.getFileHandle('index.html')).getFile()).size];
+        }''')
+        assert dict(result[0])=={n:len(sample) for n in included} and result[1]>10000
+        tab.click('#folder')
+        tab.get_by_text('This folder is not empty',exact=False).wait_for()
         with tab.expect_download() as download:
             tab.click('#make')
         assert download.value.suggested_filename=='PINKY-Public.zip'
