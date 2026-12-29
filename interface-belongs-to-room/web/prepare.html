@@ -10,7 +10,7 @@ button{background:#ff68b0;border:none;color:#111;font-weight:bold;cursor:pointer
 #review div div{padding:10px 0;border-top:1px solid #555}#summary,.missing{color:#ff82bb}summary{cursor:pointer}#review{overflow-wrap:anywhere}audio{width:100%}
 </style>
 <h1>PINKY<b>.</b></h1><h2>Prepare the public player</h2>
-<p>This works locally on your computer. It uploads nothing. Select your MP3 folder once. Review any unmatched tracks below. Your original files stay unchanged.</p>
+<p>This works locally on your computer. It uploads nothing. Select your MP3 folder once. Leave missing tracks blank to skip them. Your original files stay unchanged.</p>
 <label>Choose your MP3 folder on PHOTOX.
 <input id="album" type="file" webkitdirectory multiple></label>
 <section id="review" hidden>
@@ -24,8 +24,8 @@ button{background:#ff68b0;border:none;color:#111;font-weight:bold;cursor:pointer
 </section>
 <label id="key" hidden>For encrypted files only, select the matching PINKY-Invite-50.html.
 <input id="invite" type="file" accept=".html"></label>
-<p>The resulting ZIP contains the player and 50 unencrypted MP3s. Anyone who can access the published player can save the songs. Keep this tool and your invitation private.</p>
-<button id="make">Build public ZIP locally</button>
+<p>The resulting ZIP contains the player and only the matched MP3s, unencrypted. Anyone who can access the published player can save the songs. Keep this tool and your invitation private.</p>
+<p id="skips"></p><button id="make">Build public ZIP locally</button>
 <p role="status" id="status"></p><a id="save" hidden download="PINKY-Public.zip">Save PINKY-Public.zip</a>
 <script>
 const $=id=>document.getElementById(id),enc=new TextEncoder(),dec=new TextDecoder();
@@ -85,19 +85,23 @@ function offerReplacement(left){
  };
  slot.append(button);
 }
-async function edition(){
- if(!replacement)return {page,catalog:rooms};
+async function edition(indices){
+ if(!replacement&&indices.length===rooms.length)return {page};
+ const catalog=indices.map(i=>rooms[i]);
+ let replacementSlug;
+ if(replacement){
  const {i,file,title}=replacement;
  $('status').textContent='Reading timing from '+title+'…';
  let timing;
  try{timing=await analyze(file)}
  catch{throw Error('Could not decode '+file.name+'. Check the recording or choose another MP3.')}
  const slug=title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'new-track';
- const catalog=rooms.slice();
- catalog[i]={slug:rooms.some(r=>r.slug===slug)?'replacement-'+i+'-'+slug:slug,
+ const position=indices.indexOf(i);
+ catalog[position]={slug:rooms.some(r=>r.slug===slug)?'replacement-'+i+'-'+slug:slug,
              file:title,title,writer:'',...timing};
- const replacementSlug=catalog[i].slug;
+ replacementSlug=catalog[position].slug;
  catalog.sort((a,b)=>a.slug.localeCompare(b.slug));
+ }
  const text=dec.decode(page),a=text.indexOf('const rooms=')+'const rooms='.length;
  const html=text.slice(0,a)+JSON.stringify(catalog).replaceAll('<','\\u003c')+text.slice(text.indexOf(';\nconst $=',a));
  return {page:enc.encode(html),replacementSlug};
@@ -115,7 +119,7 @@ function check(){
   const r=rooms[i];
   t.row.firstChild.textContent=replacement?.i===i?replacement.title+' · New recording':r.title+' · '+Math.floor(r.duration/60)+':'+String(Math.floor(r.duration%60)).padStart(2,'0');
   const menu=t.menu;
-  menu.replaceChildren(new Option('Choose a recording…',''));
+  menu.replaceChildren(new Option('Skip this track',''));
   for(const f of pool){
    if(f!==t.file && used.has(f))continue;
    menu.add(new Option(f.webkitRelativePath||f.name,String(pool.indexOf(f))));
@@ -124,7 +128,9 @@ function check(){
   t.row.classList.toggle('missing',!t.file);
   t.listen.disabled=!t.file;
  }
- $('make').disabled=used.size!==rooms.length;
+ $('make').disabled=!used.size;
+ $('make').textContent=used.size?'Build & download ZIP · '+used.size+' tracks':'Choose at least one recording';
+ $('skips').textContent=used.size&&used.size<rooms.length?'Skipping '+rooms.filter((r,i)=>!tracks[i].file).map(r=>r.title).join(' · '):'';
 }
 function review(previous=[]){
  $('fix').replaceChildren();$('all').replaceChildren();
@@ -162,6 +168,8 @@ $('album').onchange=()=>{
  $('key').hidden=!encrypted;
  $('review').hidden=encrypted||!files.length;
  $('make').disabled=false;
+ $('make').textContent='Build & download ZIP';
+ $('skips').textContent='';
  if(!$('review').hidden)review();
 };
 $('extra').onchange=e=>{
@@ -178,8 +186,9 @@ async function recordings(files){
  const bins=files.filter(f=>/^recording-\d+\.bin$/.test(f.name));
  if(pool.length||!bins.length){
   const matched=tracks.map(t=>t.file);
-  if(matched.includes(null)||new Set(matched).size!==rooms.length)throw Error('Choose one different recording for each song.');
-  if(matched.reduce((n,f)=>n+f.size,0)>4000000000)throw Error('Album exceeds the 4 GB ZIP limit.');
+  const selected=matched.filter(Boolean);
+  if(!selected.length||new Set(selected).size!==selected.length)throw Error('Choose one different recording for each song.');
+  if(selected.reduce((n,f)=>n+f.size,0)>4000000000)throw Error('Album exceeds the 4 GB ZIP limit.');
   return async i=>new Uint8Array(await matched[i].arrayBuffer());
  }
  const invite=$('invite').files[0];
@@ -210,18 +219,21 @@ $('make').onclick=async()=>{
   if(!files.length)throw Error('Choose an unzipped album folder first.');
   if(!pool.length&&files.reduce((s,f)=>s+f.size,0)>4000000000)throw Error('Select just the album folder, under 4 GB.');
   const read=await recordings(files),zip=archive();
-  const output=await edition();
+  const indices=rooms.map((_,i)=>i).filter(i=>!pool.length||tracks[i].file);
+  const output=await edition(indices);
   zip.add('index.html',output.page);
-  for(const [i,r] of rooms.entries()){
-   $('status').textContent='Preparing '+(i+1)+' of '+rooms.length+' · '+r.title;
+  for(const [k,i] of indices.entries()){
+   const r=rooms[i];
+   $('status').textContent='Preparing '+(k+1)+' of '+indices.length+' · '+r.title;
    const bytes=await read(i);
    if(!bytes.length)throw Error('Empty recording for '+r.title);
    const slug=replacement?.i===i?output.replacementSlug:r.slug;
    zip.add('audio/'+slug+'.mp3',bytes);
   }
   $('save').href=URL.createObjectURL(zip.finish());$('save').hidden=false;
-  $('status').textContent='50 recordings packaged. Unzip and open index.html to listen before publishing.';
+  $('status').textContent=indices.length+' recordings packaged. If the download does not start, use the save link below.';
+  $('save').click();
  }catch(e){$('status').textContent=e.message}
- finally{controls.forEach(el=>el.disabled=false)}
+ finally{controls.forEach(el=>el.disabled=false);tracks.forEach(t=>t.listen.disabled=!t.file)}
 };
 </script></html>

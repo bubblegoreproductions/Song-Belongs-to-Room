@@ -40,7 +40,7 @@ def test_prepare():
             tab.set_input_files('#album',source)
             if mismatch:
                 tab.get_by_text('49 of 50 matched',exact=False).wait_for()
-                assert tab.is_disabled('#make')
+                assert '49 tracks' in tab.inner_text('#make')
                 assert tab.locator('#song-if option').count()==3
                 tab.select_option('#song-if',label='audio/IF alternate mix.mp3')
                 assert tab.is_enabled('#make')
@@ -87,6 +87,33 @@ def test_prepare():
             song=next(t for t in data if t['title']=='Neverending Spy')
             assert 1.9<song['duration']<2.2 and song['events'] and not song['writer']
             assert len(data)==50 and all(t['slug']!='if' for t in data)
+        partial=root/'partial'
+        partial.mkdir()
+        skipped={'audio/if.mp3','audio/just-checkin-in.mp3','audio/the-end-of-the-end.mp3'}
+        included=[n for n in names if n not in skipped]
+        assert len(included)==47
+        for name in included:
+            (partial/Path(name).name).write_bytes(sample)
+        (partial/'notes.txt').write_bytes(b'ignore')
+        tab.set_input_files('#album',partial)
+        tab.get_by_text('47 of 50 matched',exact=False).wait_for()
+        assert '47 tracks' in tab.inner_text('#make')
+        with tab.expect_download() as download:
+            tab.click('#make')
+        assert download.value.suggested_filename=='PINKY-Public.zip'
+        with zipfile.ZipFile(download.value.path()) as z:
+            assert z.namelist()==['index.html',*included]
+            assert z.testzip() is None
+            html=z.read('index.html').decode()
+            data=json.JSONDecoder().raw_decode(html.split('const rooms=')[1])[0]
+            assert ['audio/'+r['slug']+'.mp3' for r in data]==included
+            tab.route('https://localhost/album/',lambda r:r.fulfill(content_type='text/html',body=html))
+            tab.route('**/audio/*.mp3',lambda r:r.fulfill(content_type='audio/mpeg',body=sample))
+            tab.goto('https://localhost/album/')
+            assert tab.locator('.row').count()==47
+            tab.locator('.row').last.click()
+            tab.wait_for_function('index===46 && audio.currentTime>0')
+            tab.wait_for_function('index===0 && !playing')
         browser.close()
 
 

@@ -9,7 +9,7 @@ Open PINKY-Prepare.html in desktop Chrome. Choose one unzipped folder.
 - For PINKY-Listen-50.zip, choose the audio folder.
 - For PINKY-Netlify-50.zip or a downloaded copy of its Netlify deployment, choose the folder containing room.bin and recording-0.bin through recording-49.bin. Select the matching PINKY-Invite-50.html locally. The tool checks the album and decrypts each file locally using the original invitation. It never sends the key or audio anywhere.
 
-Click **Build public ZIP locally**, then **Save PINKY-Public.zip**. Use a fresh folder for extraction. Open index.html beside audio to check the tracks. Missing or duplicate matches stop the build. Fix the input selection and retry. Use the original archived folder if filenames have changed. Verify credits, order, sound and visual timing against the recordings before release.
+Review the track count and skipped titles. Click **Build & download ZIP**. Use **Save PINKY-Public.zip** if the automatic download is blocked. Use a fresh folder for extraction. Open index.html beside audio to check the tracks. For MP3 folders, blank selections are omitted from both the playlist and ZIP. Resolve ambiguous matches manually or leave them out. Encrypted imports and command-line ZIP builds still require the full catalog. Use the original archived folder if filenames have changed. Verify credits, order, sound and visual timing against the recordings before release.
 
 ## Serve and embed
 
