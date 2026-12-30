@@ -8,6 +8,25 @@ The room is a plain browser app: HTML, CSS and JavaScript with the Web Audio API
 
 ---
 
+## Public game
+
+[Play The Room Remembers](https://the-room-remembers.bricefrillici.chatgpt.site/) in a browser. Choose **Enter room** to start the music. **Share** sends the room. **Record a walk** followed by **Stop** and **Save & share** lets a listener send the route they took. The game records movement only and never asks for a microphone.
+
+Paste this into a website's custom HTML block.
+
+```html
+<iframe title="The Room Remembers" width="100%" height="740" style="display:block;width:100%;border:0" loading="lazy" allow="autoplay; clipboard-write; web-share" src="https://the-room-remembers.bricefrillici.chatgpt.site/"></iframe>
+```
+
+The public release uses the room's built-in four-part composition and illustration. Studio and PINKY stay separate. Website visitors can still copy a walk link or download a walk when embedded storage is disabled.
+
+### Release, backup and rollback
+
+- Run `node --test tools/check-public.cjs` with Node 20 or newer, then `python3 tools/public-room.py /tmp/room-release` using a fresh output directory. This creates the public `dist/` files, a single HTML copy, the iframe snippet and an independent embed. It does not publish anything.
+- If a site blocks external frames, paste the contents of `The-Room-Remembers-self-contained-embed.txt` into a custom HTML block that allows scripts and `srcdoc`. That copy runs independently. It links shared walks back to the public game. Save or download a walk before closing a sandboxed frame.
+- The hosted release is managed in Sites under **The Room Remembers**. GitHub changes do not automatically update the published game. Change the site's public audience to owner only to stop public access. Remove any embed from the parent website separately, especially a self-contained copy.
+- To roll back later releases, publish the previous working version in Sites and restore any previous self-contained embed. The first public build is version 1. To undo the first release, set access to owner only and remove the website embed.
+
 ## 1. Open it on your Mac (macOS Sequoia)
 
 **Easiest:** in Finder, open the `app` folder and double-click **Open The Room.command**.
@@ -84,7 +103,7 @@ In the Studio under **Room details → Room image**, click **Replace…** and ch
 2. To publish a short excerpt instead of the full song, tick **Publish only an excerpt** first and set From and To. The excerpt is cut as a WAV file at export. Your originals stay untouched.
 3. Click **Download .zip** and unzip it.
 4. To check it on your Mac, double-click **Open room on this Mac.command** inside the unzipped folder.
-5. To publish, upload the whole unzipped folder to any static web host: for example Netlify Drop (drag the folder onto app.netlify.com/drop), GitHub Pages, Cloudflare Pages, or your own web space. Publishing is always manual.
+5. To publish, upload the whole unzipped folder to any static web host: for example Netlify Drop (drag the folder onto app.netlify.com/drop), GitHub Pages, Cloudflare Pages, or your own web space. This exports a separate room. It leaves the hosted game unchanged.
 
 Once the room has a real public `https://` address, **Share** on a saved walk gives you a link. The recipient opens it, taps **Play**, and hears the walk. Short walks fit in a link; for long ones the room offers a downloadable walk file instead. The recipient also needs the matching room. If the room has been revised since a walk was recorded, the walk is flagged as belonging to a different version instead of playing silently against different music.
 
@@ -93,7 +112,7 @@ Once the room has a real public `https://` address, **Share** on a saved walk gi
 - **Walk:** click or tap the floor; drag to keep walking; or use the arrow keys or WASD. The **Walk to** buttons move you toward each named object.
 - **Pause:** press Space or the play button. If the phone interrupts the audio, the song position is kept and you tap to resume.
 - **Record a walk:** after a 3-2-1 countdown, the take starts at the top of the song. It stops at Stop, at the end of the song, or at 90 seconds, whichever comes first. Pausing pauses the take too.
-- **After a take:** Name, Replay, Save and Record another. **Replay** lists saved walks and can open a walk file. The route can be shown or hidden.
+- **After a take:** Name, Replay, Save & share and Record another. **Replay** lists saved walks and can open a walk file. The route can be shown or hidden.
 - **Settings:** reduced motion, sound labels, and showing the route.
 
 ## 7. Tests

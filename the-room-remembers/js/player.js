@@ -25,7 +25,7 @@
     lastTakeReason: ''
   };
   const engine = new RR.Engine();
-  const view = new RR.RoomView($('room-canvas'), { onWalk: () => onUserWalk() });
+  const view = new RR.RoomView($('room-canvas'), { fitCanvas: true, onWalk: () => onUserWalk() });
   const recorder = new RR.Walks.Recorder();
   RR.player = { state, engine, view, recorder, api: {} };
 
@@ -82,13 +82,14 @@
     requestAnimationFrame(frame);
 
     // a shared walk in the address?
+    if (RR.isPublicLocation()) $('btn-share').classList.remove('hidden');
     const m = location.hash.match(/[#&]walk=([^&]+)/);
     if (m) {
       try {
         const w = await RR.Walks.decodeLink(decodeURIComponent(m[1]));
         state.pendingWalk = w;
       } catch (e) {
-        status('The walk in this link could not be read: ' + e.message, true);
+        state.linkError = 'This walk link is incomplete. You can still enter the room.';
       }
     }
 
@@ -116,7 +117,7 @@
       }
     } else {
       setEnter('Enter room', false);
-      $('enter-note').textContent = state.missing.length ? 'Some sound files are missing; the room will play without them.' : '';
+      $('enter-note').textContent = state.missing.length ? 'Some sounds are missing. The rest will play.' : state.linkError || '';
     }
     $('btn-play').disabled = false;
     if (params.has('selftest')) loadScript('js/selftest.js');
@@ -175,8 +176,15 @@
 
   /* ---------------- entering and modes ---------------- */
   async function enter() {
-    if (state.mode === 'loading') return;
-    await engine.unlock();
+    if (state.mode !== 'ready' || state.entering) return;
+    state.entering = true;
+    try {
+      if (!await engine.unlock()) throw new Error('Audio is paused');
+    } catch (e) {
+      $('enter-note').textContent = 'Allow audio in your browser and tap again to start.';
+      return;
+    } finally { state.entering = false; }
+    $('app').classList.remove('waiting');
     $('enter').classList.add('hidden');
     state.entered = true;
     const w = state.pendingWalk || (state._mismatchWalk && state._mismatchWalk._acceptMismatch ? state._mismatchWalk : null);
@@ -186,7 +194,7 @@
     setMode('explore');
     engine.applyMix(RR.computeMix(state.room, view.pos), true);
     engine.play(0);
-    hint(isTouch ? 'Tap the floor near the window and listen: the voice stays with the chair while the chord from outside opens up.' : 'Click the floor near the window and listen: the voice stays with the chair while the chord from outside opens up.', 0);
+    hint((isTouch ? 'Tap' : 'Click') + ' the floor or choose an object to move closer to its sound.', 0);
     $('room-canvas').focus({ preventScroll: true });
   }
 
@@ -229,7 +237,9 @@
     engine.stop();
     state.replayWalk = null;
     setMode('countdown');
-    hint('Choose where to begin. The take starts from the top of the song.', 1, true);
+    $('hint').classList.add('hidden');
+    state.hintStage = 1;
+    status('Choose your starting spot. Only your path is recorded.');
     const el = $('countdown');
     el.classList.remove('hidden');
     let n = RR.MECH.countdown;
@@ -280,7 +290,8 @@
     $('take-info').textContent = RR.fmtTime(walk.duration) + ' · ' + why;
     $('take-name').value = walk.name;
     $('share-box').classList.add('hidden');
-    $('take-save').textContent = 'Save';
+    $('take-name').readOnly = false;
+    $('take-save').textContent = 'Save & share';
     $('take-save').disabled = false;
     status('Take finished. Replay it, save it, or record another and make a different choice.');
     announce('Take finished, ' + RR.fmtTime(walk.duration) + '.');
@@ -336,12 +347,16 @@
     w.name = ($('take-name').value || '').trim() || w.name;
     const copy = Object.assign({}, w);
     delete copy.saved; delete copy._acceptMismatch;
-    RR.walkStore.save(state.room.id, copy);
-    w.saved = true;
-    $('take-save').textContent = 'Saved';
-    $('take-save').disabled = true;
+    // Some browsers deny storage to embedded games. Keep the route shareable.
+    try {
+      RR.walkStore.save(state.room.id, copy);
+      w.saved = true;
+    } catch (e) { w.saved = false; }
+    $('take-save').textContent = w.saved ? 'Saved' : 'Retry save';
+    $('take-save').disabled = w.saved;
+    $('take-name').readOnly = w.saved;
     renderShare(w, $('share-box'));
-    status('Saved in this browser. Nobody else can see it until you share it.');
+    status(w.saved ? 'Walk saved in this browser.' : 'Browser storage unavailable. Keep your walk using the link or file below.', !w.saved);
   }
   function renderWalks() {
     const ul = $('walks-list');
@@ -359,10 +374,13 @@
       li.innerHTML = '<span class="name"><strong>' + RR.escape(w.name) + '</strong> <span class="muted">' + RR.fmtTime(w.duration) + (w._unsaved ? ' · not saved' : '') + (mismatch ? ' · <span class="warn">other room version</span>' : '') + '</span></span>';
       const b = (label, fn) => { const x = document.createElement('button'); x.type = 'button'; x.textContent = label; x.onclick = fn; li.appendChild(x); };
       b('Replay', () => { $('walks-panel').classList.add('hidden'); startReplay(w._unsaved ? state.take : w); });
+      b('Share', () => shareDialog(w));
       if (!w._unsaved) {
-        b('Share', () => shareDialog(w));
         b('Download', () => RR.download(RR.Walks.fileName(w), RR.Walks.toFile(stripWalk(w)), 'application/json'));
-        b('Delete', () => { RR.walkStore.remove(state.room.id, w.id); renderWalks(); });
+        b('Delete', () => confirmBox('Delete this walk?', '<p>' + RR.escape(w.name) + '</p>', 'Delete', () => {
+          try { RR.walkStore.remove(state.room.id, w.id); renderWalks(); }
+          catch (e) { status('Your browser blocked the change. Please try again.', true); }
+        }));
       }
       ul.appendChild(li);
     });
@@ -372,7 +390,7 @@
   async function renderShare(w, box) {
     box.classList.remove('hidden');
     const dl = '<button type="button" class="dl-walk">Download walk file</button>';
-    const needRoom = '<p class="muted small">Whoever receives it also needs this same room (version ' + RR.escape(state.version) + '); the walk only stores the route, not the music.</p>';
+    const needRoom = '<p class="muted small">A walk file contains your path. Open it in this room under Replay.</p>';
     if (!RR.isPublicLocation()) {
       box.innerHTML = '<p>Share links become available once this room is hosted at a public web address. Right now it is running at <b>' + RR.escape(location.host || 'a file on this computer') + '</b>, which other people cannot open.</p>' + dl + needRoom;
     } else {
@@ -382,15 +400,16 @@
       if (!code || url.length > RR.MECH.linkMaxChars) {
         box.innerHTML = '<p>This walk is too detailed for a tidy link (' + url.length + ' characters). Download the walk file and send it together with the room\'s address.</p>' + dl + needRoom;
       } else {
-        box.innerHTML = '<p>Link to this walk — it plays after the recipient taps Play:</p><input type="text" readonly value="' + RR.escape(url) + '"><button type="button" class="copy-link primary">Copy link</button> ' + dl + needRoom;
+        box.innerHTML = '<p>Send this link to replay your walk.</p><input type="text" aria-label="Walk link" readonly value="' + RR.escape(url) + '"><button type="button" class="copy-link primary">Copy link</button> ' + dl + needRoom;
         box.querySelector('.copy-link').onclick = async () => {
           try {
-            if (navigator.share && isTouch) await navigator.share({ title: w.name, url });
-            else { await navigator.clipboard.writeText(url); status('Link copied.'); }
-          } catch (e) { box.querySelector('input').select(); }
+            await navigator.clipboard.writeText(url);
+            box.querySelector('.copy-link').textContent = 'Copied';
+          } catch (e) { box.querySelector('input').select(); box.querySelector('.copy-link').textContent = 'Select and copy above'; }
         };
       }
     }
+    if (box === $('share-box') && state.mode === 'review') box.scrollIntoView({ block: 'nearest' });
     box.querySelector('.dl-walk').onclick = () => RR.download(RR.Walks.fileName(w), RR.Walks.toFile(stripWalk(w)), 'application/json');
   }
   function shareDialog(w) {
@@ -435,7 +454,7 @@
     let html = '<div class="credits">' + cover + '<h3>' + RR.escape(r.title || 'The Room Remembers') + '</h3>';
     if (demo) html += '<span class="demo-tag">Demo composition</span>';
     html += '<dl>' + rows.map((x) => '<dt>' + RR.escape(x[0]) + '</dt><dd>' + RR.escape(x[1]) + '</dd>').join('') + '</dl>';
-    if (demo) html += '<p class="muted small">The music in this room is a demo composition: four original layers made for this work (voice, plucked guitar, pencil-and-tin rhythm, window tone).</p>';
+    if (demo) html += '<p class="muted small">Your browser plays four original layers together. Move between the voice, plucked guitar, pencil and tin, and the tone at the window to bring each one forward.</p>';
     if (r.spotifyUrl && /^https:\/\/open\.spotify\.com\//.test(r.spotifyUrl)) html += '<p><a href="' + RR.escape(r.spotifyUrl) + '" target="_blank" rel="noopener">Hear the original on Spotify</a></p>';
     if (r.mode === 'master') html += '<p class="muted small">This room transforms one finished stereo recording: the chair is the original mix; the window, amplifier and worktable each change the whole recording.</p>';
     html += '<p class="ver">Room version ' + RR.escape(state.version) + (r.revision ? ' · revision ' + r.revision : '') + '</p></div>';
@@ -477,8 +496,9 @@
     if (state.mode === 'review') { setMode('explore'); }
     if (state.hintStage === 0 && state.entered) {
       setTimeout(() => {
-        if (state.hintStage === 0) hint('Every part keeps playing wherever you stand; you are choosing what is in focus. “Record a walk” keeps a 90-second performance.', 1);
+        if (state.hintStage === 0.5 && state.mode === 'explore') hint('Record a walk to share up to 90 seconds of your path through the music.', 1);
       }, 4500);
+      $('hint').classList.add('fade');
       state.hintStage = 0.5;
     }
   }
@@ -577,13 +597,14 @@
     if (state.mode === 'review') { setMode('explore'); if (!engine.playing) engine.play(); }
   };
   $('btn-record').onclick = () => {
-    if (!state.entered) return enter().then(startRecording);
+    if (!state.entered) return enter().then(() => { if (state.entered) startRecording(); });
     if (state.mode === 'record') return finishTake('stop');
     if (state.mode === 'countdown') return cancelCountdown();
     startRecording();
   };
   $('btn-replay').onclick = () => {
     if (!state.entered) return;
+    if (state.mode === 'countdown') cancelCountdown();
     if (state.mode === 'replay') return endReplay(false);
     if (state.mode === 'record') finishTake('stop');
     const p = $('walks-panel');
@@ -594,6 +615,23 @@
   $('take-save').onclick = saveTake;
   $('take-another').onclick = startRecording;
   $('walk-file').onchange = (e) => { if (e.target.files[0]) openWalkFile(e.target.files[0]); e.target.value = ''; };
+  $('btn-share').onclick = async () => {
+    const url = location.origin + location.pathname;
+    if (isTouch && navigator.share) {
+      try { await navigator.share({ title: document.title, url }); return; }
+      catch (e) { if (e.name === 'AbortError') return; }
+    }
+    const box = document.createElement('div');
+    box.className = 'share';
+    box.innerHTML = '<input readonly aria-label="Room link"><button type="button" class="primary">Copy room link</button>';
+    const input = box.querySelector('input'), copy = box.querySelector('button');
+    input.value = url;
+    copy.onclick = async () => {
+      try { await navigator.clipboard.writeText(url); copy.textContent = 'Copied'; }
+      catch (e) { input.select(); copy.textContent = 'Select and copy above'; }
+    };
+    confirmBox('Share the room', '', null, null, box);
+  };
   $('btn-credits').onclick = () => state.room && showCredits();
   $('btn-settings').onclick = () => $('dlg-settings').showModal();
 

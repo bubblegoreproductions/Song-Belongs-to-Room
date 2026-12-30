@@ -41,13 +41,16 @@
     }
     resize() {
       const c = this.canvas;
-      const box = c.parentElement ? c.parentElement.getBoundingClientRect() : { width: 800, height: 500 };
+      const target = this.opts.fitCanvas ? c : c.parentElement;
+      const box = target ? target.getBoundingClientRect() : { width: 800, height: 500 };
       this.dpr = Math.min(window.devicePixelRatio || 1, 2);
       const W = Math.max(1, Math.round(box.width)), H = Math.max(1, Math.round(box.height));
       c.width = Math.round(W * this.dpr);
       c.height = Math.round(H * this.dpr);
-      c.style.width = W + 'px';
-      c.style.height = H + 'px';
+      if (!this.opts.fitCanvas) {
+        c.style.width = W + 'px';
+        c.style.height = H + 'px';
+      }
       const art = this.room && this.room.artwork && this.room.artwork.room;
       const ar = art && art.width ? art.width / art.height : 1.6;
       let w = W, h = W / ar;
@@ -90,7 +93,11 @@
       };
       c.addEventListener('pointerup', up);
       c.addEventListener('pointercancel', up);
-      window.addEventListener('resize', () => this.resize());
+      // Review, sharing, and other controls change the space available for the floor.
+      if (window.ResizeObserver && c.parentElement) {
+        this.resizeObserver = new ResizeObserver(() => this.resize());
+        this.resizeObserver.observe(this.opts.fitCanvas ? c : c.parentElement);
+      } else window.addEventListener('resize', () => this.resize());
     }
     walkTo(p) {
       if (!this.room) return;

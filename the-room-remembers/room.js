@@ -14,7 +14,7 @@ window.RR_ROOM = {
     },
     {
       "role": "Music",
-      "name": "Demo composition (placeholder until the artist's recordings are imported)"
+      "name": "Original four-part score for this room"
     }
   ],
   "demoComposition": true,
